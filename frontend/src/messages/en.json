@@ -1,0 +1,62 @@
+{
+  "Common": {
+    "appName": "Hospital Management System",
+    "switchLanguage": "فارسی",
+    "loading": "Loading..."
+  },
+  "Roles": {
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "admin": "Admin"
+  },
+  "Auth": {
+    "loginTitle": "Sign In",
+    "loginSubtitle": "Sign in to access your dashboard",
+    "registerTitle": "Create Account",
+    "registerSubtitle": "Register a new patient account",
+    "fullName": "Full Name",
+    "fullNamePlaceholder": "e.g. John Doe",
+    "email": "Email",
+    "emailPlaceholder": "name@example.com",
+    "password": "Password",
+    "passwordPlaceholder": "At least 6 characters",
+    "loginButton": "Sign In",
+    "registerButton": "Sign Up",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "goToRegister": "Sign up",
+    "goToLogin": "Sign in",
+    "logout": "Sign Out",
+    "invalidCredentials": "Invalid email or password.",
+    "signupFailed": "Registration failed. Please try again.",
+    "validationError": "Please fill in all fields correctly."
+  },
+  "Dashboard": {
+    "welcome": "Welcome, {name}",
+    "phase1Status": "Phase 1 authentication and bilingual infrastructure is active.",
+    "nav": {
+      "overview": "Overview",
+      "appointments": "My Appointments",
+      "medicalRecords": "Medical Records",
+      "prescriptions": "Prescriptions",
+      "doctorAppointments": "Today's Appointments",
+      "doctorPatients": "Patients",
+      "doctorEarnings": "Earnings Report",
+      "adminUsers": "Manage Users",
+      "adminDoctors": "Manage Doctors",
+      "adminFinance": "Hospital Finance"
+    },
+    "patient": {
+      "title": "Patient Dashboard",
+      "subtitle": "Manage your appointments, medical records, and prescriptions"
+    },
+    "doctor": {
+      "title": "Doctor Dashboard",
+      "subtitle": "Manage patient appointments, diagnoses, and earnings"
+    },
+    "admin": {
+      "title": "Admin Dashboard",
+      "subtitle": "Full oversight of users, doctors, and hospital finances"
+    }
+  }
+}

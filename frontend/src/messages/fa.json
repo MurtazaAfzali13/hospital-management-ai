@@ -1,0 +1,62 @@
+{
+  "Common": {
+    "appName": "سیستم مدیریت شفاخانه",
+    "switchLanguage": "English",
+    "loading": "در حال بارگذاری..."
+  },
+  "Roles": {
+    "patient": "مریض",
+    "doctor": "داکتر",
+    "admin": "مدیر کل"
+  },
+  "Auth": {
+    "loginTitle": "ورود به سیستم",
+    "loginSubtitle": "برای دسترسی به داشبورد خود وارد شوید",
+    "registerTitle": "ایجاد حساب کاربری",
+    "registerSubtitle": "حساب جدید مریض در سیستم شفاخانه بسازید",
+    "fullName": "نام و تخلص",
+    "fullNamePlaceholder": "مثال: احمد محمدی",
+    "email": "ایمیل",
+    "emailPlaceholder": "name@example.com",
+    "password": "رمز عبور",
+    "passwordPlaceholder": "حداقل ۶ کاراکتر",
+    "loginButton": "ورود",
+    "registerButton": "ثبت‌نام",
+    "noAccount": "حساب کاربری ندارید؟",
+    "hasAccount": "قبلاً ثبت‌نام کرده‌اید؟",
+    "goToRegister": "ثبت‌نام کنید",
+    "goToLogin": "وارد شوید",
+    "logout": "خروج از حساب",
+    "invalidCredentials": "ایمیل یا رمز عبور اشتباه است.",
+    "signupFailed": "خطا در ثبت‌نام. لطفاً دوباره تلاش کنید.",
+    "validationError": "لطفاً تمام فیلدها را به درستی پر کنید."
+  },
+  "Dashboard": {
+    "welcome": "خوش آمدید، {name}",
+    "phase1Status": "زیرساخت احراز هویت و دوزبانه‌سازی (فاز ۱) با موفقیت فعال است.",
+    "nav": {
+      "overview": "نمای کلی",
+      "appointments": "نوبت‌های من",
+      "medicalRecords": "پرونده طبی",
+      "prescriptions": "نسخه‌ها",
+      "doctorAppointments": "نوبت‌های امروز",
+      "doctorPatients": "لیست مریضان",
+      "doctorEarnings": "گزارش درآمد",
+      "adminUsers": "مدیریت کاربران",
+      "adminDoctors": "مدیریت داکترها",
+      "adminFinance": "گزارش مالی شفاخانه"
+    },
+    "patient": {
+      "title": "داشبورد مریض",
+      "subtitle": "مدیریت نوبت‌ها، پرونده طبی و نسخه‌های شما"
+    },
+    "doctor": {
+      "title": "داشبورد داکتر",
+      "subtitle": "مدیریت نوبت‌های مریضان، ثبت تشخیص و گزارش درآمد"
+    },
+    "admin": {
+      "title": "داشبورد مدیر کل",
+      "subtitle": "نظارت کامل بر کاربران، داکترها و امور مالی شفاخانه"
+    }
+  }
+}
