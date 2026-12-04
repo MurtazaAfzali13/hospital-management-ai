@@ -15,6 +15,7 @@ import PreFooterCta from "@/components/homepage/PreFooterCta";
 import Footer from "@/components/homepage/Footer"
 import AppointmentModal from "@/components/homepage/AppointmentModal";
 import SearchModal from "@/components/homepage/SearchModal"
+import HospitalCta from "@/components/homepage/HospitalCta";
 
 export const metadata: Metadata = {
   title: "CareWell — Complete Healthcare for Every Stage of Life",
@@ -53,6 +54,7 @@ export default function HomePage({ params }: HomePageProps) {
           <ServicesDirectory />
           <WhyChooseUs />
           <PreFooterCta />
+          <HospitalCta />
         </main>
         <Footer />
         <AppointmentModal />
