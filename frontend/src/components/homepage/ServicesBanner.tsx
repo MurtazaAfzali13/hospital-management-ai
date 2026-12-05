@@ -19,7 +19,7 @@ const data = {
     title: "Comprehensive Healthcare Services",
     sub: "Personalized care at every stage of life, with the expertise and compassion you deserve.",
     cta: "View All Services",
-    image: "/images/homepage/1.png",
+    image: "/images/homepage/1.webp",
     imageAlt: "A stethoscope resting on a soft blue background",
     items: [
       "Primary Care",
@@ -43,7 +43,7 @@ const data = {
     title: "خدمات جامع مراقبت صحی",
     sub: "مراقبت شخصی در هر مرحله زندگی، با تخصص و مهربانی که سزاوار آن هستید.",
     cta: "همه خدمات",
-    image: "/images/homepage/1.png",
+    image: "/images/homepage/1.webp",
     imageAlt: "گوشی طبی روی پس‌زمینه آبی",
     items: [
       "مراقبت اولیه",

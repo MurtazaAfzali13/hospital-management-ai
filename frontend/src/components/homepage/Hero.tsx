@@ -12,8 +12,8 @@ import { useLanguage } from "./LanguageContext";
 import { useBooking } from "./BookingContext";
 
 const IMAGES = {
-  bear: "/images/homepage/hero-bear.png",
-  bgDesktop: "/images/homepage/hero-bg-desktop.png",
+  bear: "/images/homepage/hero-bear.webp",
+  bgDesktop: "/images/homepage/hero-bg-desktop.webp",
   bgMobile: "/images/homepage/hero-bg-mobile.webp",
 };
 
