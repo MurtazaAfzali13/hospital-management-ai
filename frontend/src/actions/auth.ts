@@ -67,7 +67,8 @@ export async function registerAction(
   }
 
   revalidatePath("/", "layout");
-  redirect(`/${locale}/dashboard/patient`);
+  // هدایت مستقیم مریض جدید به صفحه تکمیل پروفایل
+  redirect(`/${locale}/dashboard/patient/profile`);
 }
 
 /**
@@ -100,10 +101,10 @@ export async function loginAction(
     return { error: error.message };
   }
 
-  // خواندن نقش کاربر از جدول profiles
+  // خواندن نقش و وضعیت تکمیل پروفایل کاربر از جدول profiles
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, phone, tazkira_number")
     .eq("id", data.user.id)
     .single();
 
@@ -113,6 +114,18 @@ export async function loginAction(
     : "patient";
 
   revalidatePath("/", "layout");
+
+  if (role === "patient") {
+    const isProfileComplete = Boolean(
+      profile?.phone?.trim() && profile?.tazkira_number?.trim()
+    );
+    redirect(
+      isProfileComplete
+        ? `/${locale}/dashboard/patient`
+        : `/${locale}/dashboard/patient/profile`
+    );
+  }
+
   redirect(`/${locale}/dashboard/${role}`);
 }
 

@@ -39,7 +39,10 @@
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
     "goToRegister": "Register",
-    "goToLogin": "Sign in"
+    "goToLogin": "Sign in",
+    "signin": "Sign in",
+    "signout": "Sign out",
+    "dashboard": "My Dashboard"
   },
   "Dashboard": {
     "welcome": "Welcome, {name}",
@@ -211,5 +214,127 @@
       "subtitle": "Schedule your appointment today and take the first step towards better health.",
       "button": "Book an Appointment"
     }
+  },
+  "patientWorkspace": {
+    "workspaceLabel": "PATIENT WORKSPACE",
+    "nav": {
+      "home": "Home",
+      "appointments": "Appointments",
+      "medicalNotes": "Medical notes",
+      "profile": "Profile"
+    },
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "signOut": "Sign out",
+    "patientRole": "Patient"
+  },
+  "patientProfile": {
+    "editProfile": "Edit profile",
+    "incompleteWarning": "Phone number and Tazkira number are required before booking an appointment.",
+    "fullName": "Full name (Persian/Local)",
+    "fullNameEn": "Full name (English - Optional)",
+    "email": "Email",
+    "emailHint": "Your sign-in email can't be changed.",
+    "phone": "Phone",
+    "phonePlaceholder": "e.g. 0799123456",
+    "tazkiraNumber": "Tazkira number",
+    "tazkiraPlaceholder": "e.g. 1400-0102-12345",
+    "age": "Age",
+    "gender": "Gender",
+    "genderSelect": "Select...",
+    "male": "Male",
+    "female": "Female",
+    "address": "Address",
+    "addressPlaceholder": "City, district, street...",
+    "saveChanges": "Save changes",
+    "saving": "Saving...",
+    "successMessage": "Profile updated successfully.",
+    "errors": {
+      "unauthorized": "Please sign in again.",
+      "fullNameRequired": "Full name must be at least 2 characters.",
+      "invalidPhone": "Please enter a valid phone number.",
+      "invalidAge": "Age must be between 0 and 130.",
+      "duplicateTazkira": "This Tazkira number is already registered to another account.",
+      "generic": "Something went wrong while saving. Please try again."
+    }
+  },
+  "patientBooking": {
+    "selectDoctor": "Choose a specialist",
+    "chooseDate": "Choose a date",
+    "chooseTime": "Choose a time",
+    "reasonLabel": "Reason for visit (optional)",
+    "reasonPlaceholder": "Briefly describe your symptoms or reason for visiting...",
+    "consultationFee": "Consultation fee",
+    "currency": "AFN",
+    "bookButton": "Book appointment",
+    "booking": "Booking...",
+    "profileRequiredTitle": "Complete your profile first",
+    "profileRequiredDesc": "Please add your phone number and Tazkira number in your profile before booking.",
+    "goToProfile": "Go to Profile",
+    "noDoctors": "No active doctors are currently available for booking.",
+    "slotBooked": "Booked",
+    "upcomingTitle": "Upcoming appointment",
+    "seeAll": "See all",
+    "noUpcoming": "No upcoming appointments yet.",
+    "stats": {
+      "visits": "Visits",
+      "upcoming": "Upcoming",
+      "doctorsSeen": "Doctors seen"
+    },
+    "howItWorks": {
+      "title": "How booking works",
+      "step1Title": "Pick a doctor & time",
+      "step1Desc": "Choose an available specialist, date, and time slot.",
+      "step2Title": "Instant confirmation",
+      "step2Desc": "Your slot is immediately reserved in the clinic schedule.",
+      "step3Title": "Live status tracking",
+      "step3Desc": "Track status updates in real time without refreshing.",
+      "step4Title": "Read medical notes",
+      "step4Desc": "Access your doctor's private diagnosis and notes after your visit."
+    },
+    "success": "Appointment booked successfully! You can track it in Appointments.",
+    "errors": {
+      "unauthorized": "Please sign in again.",
+      "profileIncomplete": "Please complete your phone and Tazkira number in your profile first.",
+      "invalidInput": "Please select a valid doctor, date, and time.",
+      "pastTime": "You cannot book an appointment in the past.",
+      "alreadyBooked": "This time slot is already booked. Please choose another time.",
+      "generic": "Something went wrong while booking. Please try again."
+    }
+  },
+  "patientAppointments": {
+    "title": "My appointments",
+    "liveConnected": "Live updates active",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "status": {
+      "pending": "Pending",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No show"
+    },
+    "reason": "Reason",
+    "fee": "Fee",
+    "currency": "AFN",
+    "cancelButton": "Cancel",
+    "cancelling": "Cancelling...",
+    "emptyUpcoming": "You have no upcoming appointments.",
+    "emptyPast": "No past appointments yet.",
+    "bookNew": "Book an appointment",
+    "liveUpdateNotice": "Your appointment status was just updated live."
+  },
+  "patientMedicalNotes": {
+    "title": "یادداشت‌های طبی",
+    "diagnosis": "تشخیص",
+    "symptoms": "علائم ثبت‌شده",
+    "doctorNotes": "توصیه و یادداشت داکتر",
+    "emptyTitle": "هنوز یادداشت طبی ثبت نشده است",
+    "emptyDesc": "پس از تکمیل ویزیت توسط داکتر، تشخیص و توصیه‌های طبی شما در این بخش نمایش داده می‌شود."
   }
 }
