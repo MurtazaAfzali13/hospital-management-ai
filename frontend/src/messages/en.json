@@ -9,27 +9,37 @@
     "doctor": "Doctor",
     "admin": "Admin"
   },
+"Navbar": {
+    "brand": "CareWell",
+    "tag": "Healthcare, with heart.",
+    "services": "Our Services",
+    "doctors": "Doctors",
+    "healthPlans": "Health Plans",
+    "about": "About Us",
+    "contact": "Contact",
+    "signin": "Sign In",
+    "book": "Book Appointment",
+    "search": "Search",
+    "menu": "Menu"
+  },
   "Auth": {
-    "loginTitle": "Sign In",
-    "loginSubtitle": "Sign in to access your dashboard",
-    "registerTitle": "Create Account",
-    "registerSubtitle": "Register a new patient account",
+    "pullChain": "PULL THE CHAIN",
+    "turnOff": "Turn off light",
+    "loginTitle": "Welcome back.",
+    "loginSubtitle": "The light's on for you.",
+    "registerTitle": "Create account.",
+    "registerSubtitle": "Join the hospital management system.",
     "fullName": "Full Name",
-    "fullNamePlaceholder": "e.g. John Doe",
+    "phone": "Phone Number (Optional)",
     "email": "Email",
-    "emailPlaceholder": "name@example.com",
     "password": "Password",
-    "passwordPlaceholder": "At least 6 characters",
-    "loginButton": "Sign In",
-    "registerButton": "Sign Up",
+    "loginButton": "Sign in",
+    "registerButton": "Sign up",
+    "loading": "Processing...",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
-    "goToRegister": "Sign up",
-    "goToLogin": "Sign in",
-    "logout": "Sign Out",
-    "invalidCredentials": "Invalid email or password.",
-    "signupFailed": "Registration failed. Please try again.",
-    "validationError": "Please fill in all fields correctly."
+    "goToRegister": "Register",
+    "goToLogin": "Sign in"
   },
   "Dashboard": {
     "welcome": "Welcome, {name}",
@@ -57,6 +67,31 @@
     "admin": {
       "title": "Admin Dashboard",
       "subtitle": "Full oversight of users, doctors, and hospital finances"
+    }
+  },
+  "DoctorsPage": {
+    "title": "Our Specialist Doctors",
+    "subtitle": "Find the right doctor by specialty and book your appointment online.",
+    "searchPlaceholder": "Search by doctor's name...",
+    "allSpecialties": "All Specialties",
+    "consultationFee": "Consultation Fee",
+    "currency": "AFN",
+    "workingHours": "Working Hours",
+    "bookAppointment": "Book Appointment",
+    "noDoctorsFound": "No doctors found matching your criteria.",
+    "resetFilters": "Reset Filters",
+    "viewAndBook": "View & Book",
+    "backToDoctors": "Back to Doctors",
+    "aboutDoctor": "About Doctor",
+    "doctorNotFound": "Doctor not found.",
+    "days": {
+      "sat": "Sat",
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri"
     }
   }
 }

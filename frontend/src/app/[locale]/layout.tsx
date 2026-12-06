@@ -5,12 +5,18 @@ import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import "../globals.css";
 
+import { LanguageProvider } from "@/components/homepage/LanguageContext";
+import { BookingProvider } from "@/components/homepage/BookingContext";
+import Navbar from "@/components/homepage/Navbar";
+import Footer from "@/components/homepage/Footer";
+import AppointmentModal from "@/components/homepage/AppointmentModal";
+import SearchModal from "@/components/homepage/SearchModal";
+
 export const metadata: Metadata = {
   title: "CareWell — Hospital Management System",
   description: "Bilingual Hospital Management System",
 };
 
-// این بخش خطای generateStaticParams را در Next.js 16 با cacheComponents حل می‌کند
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -30,7 +36,6 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  // فعال‌سازی رندر استاتیک برای next-intl
   setRequestLocale(locale);
 
   const messages = await getMessages();
@@ -52,7 +57,15 @@ export default async function LocaleLayout({
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {children}
+          <LanguageProvider>
+            <BookingProvider>
+              <Navbar />
+              {children}
+              <Footer />
+              <AppointmentModal />
+              <SearchModal />
+            </BookingProvider>
+          </LanguageProvider>
         </NextIntlClientProvider>
       </body>
     </html>

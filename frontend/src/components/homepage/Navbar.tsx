@@ -2,39 +2,34 @@
 
 import { useState } from "react";
 import { Plus, Search, Menu, X, ArrowUpRight } from "lucide-react";
+import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/routing";
+import { Link, useRouter, usePathname } from "@/i18n/routing";
 import { useLanguage } from "./LanguageContext";
 import { useBooking } from "./BookingContext";
 
-const data = {
-  en: {
-    brand: "CareWell",
-    tag: "Healthcare, with heart.",
-    nav: ["Our Services", "Doctors", "Health Plans", "About Us", "Contact"],
-    signin: "Sign In",
-    book: "Book Appointment",
-    search: "Search",
-    menu: "Menu",
-  },
-  fa: {
-    brand: "شفاخانه کیرول",
-    tag: "مراقبت صحی، از دل.",
-    nav: ["خدمات ما", "داکتران", "برنامه‌های صحی", "درباره ما", "تماس"],
-    signin: "ورود",
-    book: "رزرو نوبت",
-    search: "جستجو",
-    menu: "فهرست",
-  },
-};
-
-const links = ["/services", "/doctors", "/health-plans", "/about", "/contact"];
+const navItems = [
+  { key: "services", href: "/services" },
+  { key: "doctors", href: "/doctors" },
+  { key: "healthPlans", href: "/health-plans" },
+  { key: "about", href: "/about" },
+  { key: "contact", href: "/contact" },
+] as const;
 
 export default function Navbar() {
-  const { language, setLanguage } = useLanguage();
+  const t = useTranslations("Navbar");
+  const locale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { setLanguage } = useLanguage();
   const { openBooking, openSearch } = useBooking();
   const [menu, setMenu] = useState(false);
-  const t = data[language];
+
+  const handleLanguageChange = (nextLocale: "en" | "fa") => {
+    if (nextLocale === locale) return;
+    setLanguage(nextLocale);
+    router.replace(pathname, { locale: nextLocale });
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur-md">
@@ -44,21 +39,21 @@ export default function Navbar() {
             <Plus strokeWidth={4} className="size-7" />
           </span>
           <span className="min-w-0">
-            <span className="block text-xl font-extrabold">{t.brand}</span>
+            <span className="block text-xl font-extrabold">{t("brand")}</span>
             <span className="block text-[9px] font-medium text-muted-foreground">
-              {t.tag}
+              {t("tag")}
             </span>
           </span>
         </Link>
 
         <nav className="hidden items-center gap-6 xl:flex">
-          {t.nav.map((label, i) => (
+          {navItems.map((item) => (
             <Link
-              key={label}
-              href={links[i]}
+              key={item.key}
+              href={item.href}
               className="text-xs font-semibold transition-colors hover:text-primary"
             >
-              {label}
+              {t(item.key)}
             </Link>
           ))}
         </nav>
@@ -68,7 +63,7 @@ export default function Navbar() {
             variant="ghost"
             size="icon"
             onClick={openSearch}
-            aria-label={t.search}
+            aria-label={t("search")}
           >
             <Search />
           </Button>
@@ -78,43 +73,43 @@ export default function Navbar() {
             dir="ltr"
           >
             <Button
-              variant={language === "en" ? "default" : "ghost"}
+              variant={locale === "en" ? "default" : "ghost"}
               size="sm"
               className={`h-7 rounded-full px-3 text-[10px] font-semibold ${
-                language === "en"
+                locale === "en"
                   ? "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
                   : ""
               }`}
-              onClick={() => setLanguage("en")}
+              onClick={() => handleLanguageChange("en")}
             >
               EN
             </Button>
             <Button
-              variant={language === "fa" ? "default" : "ghost"}
+              variant={locale === "fa" ? "default" : "ghost"}
               size="sm"
               className={`h-7 rounded-full px-3 text-[10px] font-semibold ${
-                language === "fa"
+                locale === "fa"
                   ? "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
                   : ""
               }`}
-              onClick={() => setLanguage("fa")}
+              onClick={() => handleLanguageChange("fa")}
             >
               فارسی
             </Button>
           </div>
 
           <Link
-            href="/sign-in"
+            href="/login"
             className="hidden text-xs font-semibold transition-colors hover:text-primary lg:block"
           >
-            {t.signin}
+            {t("signin")}
           </Link>
 
           <Button
             className="hidden h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 md:inline-flex"
             onClick={() => openBooking()}
           >
-            {t.book}
+            {t("book")}
             <ArrowUpRight className="size-4 rtl:-scale-x-100" />
           </Button>
 
@@ -122,7 +117,7 @@ export default function Navbar() {
             variant="ghost"
             size="icon"
             className="xl:hidden"
-            aria-label={t.menu}
+            aria-label={t("menu")}
             onClick={() => setMenu(!menu)}
           >
             {menu ? <X /> : <Menu />}
@@ -132,22 +127,22 @@ export default function Navbar() {
 
       {menu && (
         <nav className="grid gap-4 border-t border-border bg-background px-6 py-6 xl:hidden">
-          {t.nav.map((label, i) => (
+          {navItems.map((item) => (
             <Link
-              key={label}
-              href={links[i]}
+              key={item.key}
+              href={item.href}
               onClick={() => setMenu(false)}
               className="text-sm font-medium transition-colors hover:text-primary"
             >
-              {label}
+              {t(item.key)}
             </Link>
           ))}
           <Link
-            href="/sign-in"
+            href="/login"
             onClick={() => setMenu(false)}
             className="text-sm font-medium transition-colors hover:text-primary"
           >
-            {t.signin}
+            {t("signin")}
           </Link>
           <Button
             className="rounded-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
@@ -156,7 +151,7 @@ export default function Navbar() {
               openBooking();
             }}
           >
-            {t.book}
+            {t("book")}
           </Button>
         </nav>
       )}

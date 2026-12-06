@@ -9,27 +9,37 @@
     "doctor": "داکتر",
     "admin": "مدیر کل"
   },
+  "Navbar": {
+    "brand": "شفاخانه کیرول",
+    "tag": "مراقبت صحی، از دل.",
+    "services": "خدمات ما",
+    "doctors": "داکتران",
+    "healthPlans": "برنامه‌های صحی",
+    "about": "درباره ما",
+    "contact": "تماس",
+    "signin": "ورود",
+    "book": "رزرو نوبت",
+    "search": "جستجو",
+    "menu": "فهرست"
+  },
   "Auth": {
-    "loginTitle": "ورود به سیستم",
-    "loginSubtitle": "برای دسترسی به داشبورد خود وارد شوید",
-    "registerTitle": "ایجاد حساب کاربری",
-    "registerSubtitle": "حساب جدید مریض در سیستم شفاخانه بسازید",
-    "fullName": "نام و تخلص",
-    "fullNamePlaceholder": "مثال: احمد محمدی",
+    "pullChain": "زنجیر را بکشید",
+    "turnOff": "خاموش کردن چراغ",
+    "loginTitle": "خوش آمدید.",
+    "loginSubtitle": "نور برای شما روشن است.",
+    "registerTitle": "ایجاد حساب کاربری.",
+    "registerSubtitle": "به سیستم مدیریت شفاخانه بپیوندید.",
+    "fullName": "نام و نام خانوادگی",
+    "phone": "شماره تماس (اختیاری)",
     "email": "ایمیل",
-    "emailPlaceholder": "name@example.com",
     "password": "رمز عبور",
-    "passwordPlaceholder": "حداقل ۶ کاراکتر",
-    "loginButton": "ورود",
+    "loginButton": "ورود به حساب",
     "registerButton": "ثبت‌نام",
+    "loading": "در حال پردازش...",
     "noAccount": "حساب کاربری ندارید؟",
     "hasAccount": "قبلاً ثبت‌نام کرده‌اید؟",
     "goToRegister": "ثبت‌نام کنید",
-    "goToLogin": "وارد شوید",
-    "logout": "خروج از حساب",
-    "invalidCredentials": "ایمیل یا رمز عبور اشتباه است.",
-    "signupFailed": "خطا در ثبت‌نام. لطفاً دوباره تلاش کنید.",
-    "validationError": "لطفاً تمام فیلدها را به درستی پر کنید."
+    "goToLogin": "وارد شوید"
   },
   "Dashboard": {
     "welcome": "خوش آمدید، {name}",
@@ -57,6 +67,31 @@
     "admin": {
       "title": "داشبورد مدیر کل",
       "subtitle": "نظارت کامل بر کاربران، داکترها و امور مالی شفاخانه"
+    }
+  },
+  "DoctorsPage": {
+    "title": "لیست داکتران متخصص",
+    "subtitle": "داکتر مورد نظر خود را بر اساس تخصص پیدا کنید و به صورت آنلاین نوبت بگیرید.",
+    "searchPlaceholder": "جستجو بر اساس نام داکتر...",
+    "allSpecialties": "همه تخصص‌ها",
+    "consultationFee": "فیس ویزیت",
+    "currency": "افغانی",
+    "workingHours": "ساعات کاری",
+    "bookAppointment": "رزرو نوبت",
+    "noDoctorsFound": "هیچ داکتری با این مشخصات یافت نشد.",
+    "resetFilters": "پاک کردن فیلترها",
+    "viewAndBook": "مشاهده و نوبت‌گیری",
+    "backToDoctors": "بازگشت به لیست داکتران",
+    "aboutDoctor": "درباره داکتر",
+    "doctorNotFound": "داکتر مورد نظر یافت نشد.",
+    "days": {
+      "sat": "شنبه",
+      "sun": "یکشنبه",
+      "mon": "دوشنبه",
+      "tue": "سه‌شنبه",
+      "wed": "چهارشنبه",
+      "thu": "پنجشنبه",
+      "fri": "جمعه"
     }
   }
 }
