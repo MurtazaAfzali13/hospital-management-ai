@@ -93,5 +93,123 @@
       "thu": "Thu",
       "fri": "Fri"
     }
+  },
+  "AboutPage": {
+    "hero": {
+      "badge": "About CareWell",
+      "titleLine1": "About",
+      "titleHighlight": "CareWell",
+      "subtitle": "Modern medicine. Human connection. Compassionate healthcare, built around you.",
+      "cta": "Explore Our Doctors",
+      "trust": "Your health. Our purpose.",
+      "notes": {
+        "missionTitle": "Mission",
+        "missionSub": "Care with compassion",
+        "visionTitle": "Vision",
+        "visionSub": "A healthier tomorrow",
+        "facilitiesTitle": "Facilities",
+        "facilitiesSub": "Advanced. Connected."
+      }
+    },
+    "story": {
+      "eyebrow": "Rooted in care",
+      "title": "Our Story",
+      "description": "Great healthcare starts with a simple belief: every person deserves to feel seen, heard, and cared for. At CareWell, we bring together experienced specialists and modern facilities to make that belief a reality — with thoughtful, patient-centered care at every step of your journey.",
+      "cta": "See Our Values"
+    },
+    "purpose": {
+      "visionTitle": "Vision",
+      "visionDesc": "A healthier future for everyone. We envision a world where exceptional healthcare is accessible, personal, and empowers every individual to live well.",
+      "missionTitle": "Mission",
+      "missionDesc": "To deliver compassionate, high-quality care through clinical expertise, modern innovation, and a genuine commitment to the people and communities we serve."
+    },
+    "values": {
+      "eyebrow": "The heart of CareWell",
+      "title": "Our Core Values",
+      "subtitle": "More than principles on a page — these are the promises we bring to every patient, every day.",
+      "stats": [
+        { "value": "20", "label": "Years of Experience" },
+        { "value": "10,000", "label": "Satisfied Patients" },
+        { "value": "500", "label": "Qualified Staff" },
+        { "value": "100", "label": "Medical Services Offered" },
+        { "value": "50", "label": "Awards & Recognitions" }
+      ],
+      "items": [
+        {
+          "title": "Compassionate Care",
+          "description": "We listen first, care deeply, and treat every patient with dignity. From your first visit to your recovery, you’re never just a number — you’re part of our community."
+        },
+        {
+          "title": "Clinical Excellence",
+          "description": "Our dedicated teams bring expertise, evidence-based practices, and a commitment to continuous learning to every consultation and treatment."
+        },
+        {
+          "title": "Smart Innovation",
+          "description": "We embrace thoughtful technology that makes care more precise, connected, and convenient — while keeping the human connection at its heart."
+        },
+        {
+          "title": "Trust & Transparency",
+          "description": "Clear communication, honest guidance, and shared decisions help you understand your care and feel confident at every step."
+        }
+      ]
+    },
+    "facilities": {
+      "eyebrow": "Better equipped. Better care.",
+      "title": "Cutting-Edge Medical Equipment and Facilities",
+      "subtitle": "Advanced technology, with a human touch.",
+      "seeMore": "See More",
+      "items": [
+        {
+          "title": "Modern Operating Rooms",
+          "description": "Precision technology and expert hands, working together for safer surgical care.",
+          "detail": "Our operating rooms are designed around patient safety, with modern surgical equipment, continuous monitoring, and dedicated surgical and anesthesia teams."
+        },
+        {
+          "title": "Advanced Imaging Center",
+          "description": "A clearer picture of your health with advanced MRI and CT diagnostics.",
+          "detail": "Our imaging center brings MRI, CT, and diagnostic imaging together in a patient-friendly setting so your care team can deliver clear, accurate results."
+        },
+        {
+          "title": "Smart Digital Laboratory",
+          "description": "Accurate results and connected diagnostics for more informed care.",
+          "detail": "Our digital laboratory supports routine blood work to specialized investigations with strict quality checks and fast digital reporting."
+        }
+      ]
+    },
+    "faq": {
+      "eyebrow": "Here to help",
+      "titleBefore": "Frequently",
+      "titleHighlight": "Asked",
+      "titleAfter": "Questions",
+      "subtitle": "A little clarity, for a little more peace of mind.",
+      "items": [
+        {
+          "question": "What medical services does CareWell offer?",
+          "answer": "CareWell brings together primary care, specialist consultations, diagnostic imaging, laboratory testing, surgical care, and preventive health services."
+        },
+        {
+          "question": "How can I book an appointment online?",
+          "answer": "Visit our Doctors page, select your preferred specialist, and schedule your consultation online in less than a minute."
+        },
+        {
+          "question": "Does CareWell accept health insurance?",
+          "answer": "Insurance coverage depends on your provider, policy, and treatment. Please confirm your plan with our admissions team before your visit."
+        },
+        {
+          "question": "What are your emergency department hours?",
+          "answer": "Emergency care is available 24 hours a day, seven days a week. If you are experiencing a life-threatening emergency, seek immediate help."
+        },
+        {
+          "question": "Are English- and Persian-speaking doctors available?",
+          "answer": "Yes, our specialists and care staff are fluent in both English and Persian to ensure clear, comfortable communication."
+        }
+      ]
+    },
+    "cta": {
+      "eyebrow": "A healthier tomorrow starts here",
+      "title": "Experience top-quality healthcare at CareWell.",
+      "subtitle": "Schedule your appointment today and take the first step towards better health.",
+      "button": "Book an Appointment"
+    }
   }
 }
