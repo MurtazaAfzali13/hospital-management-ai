@@ -9,7 +9,7 @@
     "doctor": "داکتر",
     "admin": "مدیر کل"
   },
-  "Navbar": {
+"Navbar": {
     "brand": "شفاخانه کیرول",
     "tag": "مراقبت صحی، از دل.",
     "services": "خدمات ما",
@@ -18,6 +18,8 @@
     "about": "درباره ما",
     "contact": "تماس",
     "signin": "ورود",
+    "signout": "خروج",
+    "dashboard": "داشبورد من",
     "book": "رزرو نوبت",
     "search": "جستجو",
     "menu": "فهرست"
@@ -205,11 +207,133 @@
         }
       ]
     },
-    "cta": {
+   "cta": {
       "eyebrow": "فردایی سالم‌تر از اینجا آغاز می‌شود",
       "title": "بهترین کیفیت خدمات صحی را در CareWell تجربه کنید.",
       "subtitle": "همین امروز نوبت خود را رزرو کنید و اولین قدم را به سوی سلامتی بردارید.",
       "button": "رزرو نوبت آنلاین"
     }
+  },
+  "patientWorkspace": {
+    "workspaceLabel": "پنل مریض",
+    "nav": {
+      "home": "خانه و رزرو نوبت",
+      "appointments": "نوبت‌های من",
+      "medicalNotes": "یادداشت‌های طبی",
+      "profile": "پروفایل من"
+    },
+    "greeting": {
+      "morning": "صبح بخیر",
+      "afternoon": "عصر بخیر",
+      "evening": "شب بخیر"
+    },
+    "signOut": "خروج از حساب",
+    "patientRole": "مریض"
+  },
+  "patientProfile": {
+    "editProfile": "ویرایش پروفایل",
+    "incompleteWarning": "برای رزرو نوبت، تکمیل شماره تلفن و نمبر تذکره ضروری است.",
+    "fullName": "نام کامل (فارسی)",
+    "fullNameEn": "نام کامل (انگلیسی - اختیاری)",
+    "email": "ایمیل",
+    "emailHint": "ایمیل ورود شما قابل تغییر نیست.",
+    "phone": "شماره تلفن",
+    "phonePlaceholder": "مثلاً 0799123456",
+    "tazkiraNumber": "نمبر تذکره",
+    "tazkiraPlaceholder": "مثلاً 1400-0102-12345",
+    "age": "سن",
+    "gender": "جنسیت",
+    "genderSelect": "انتخاب کنید...",
+    "male": "مرد",
+    "female": "زن",
+    "address": "آدرس محل سکونت",
+    "addressPlaceholder": "ولایت، ناحیه، کوچه...",
+    "saveChanges": "ذخیره تغییرات",
+    "saving": "در حال ذخیره...",
+    "successMessage": "اطلاعات پروفایل با موفقیت ذخیره شد.",
+    "errors": {
+      "unauthorized": "لطفاً دوباره وارد حساب خود شوید.",
+      "fullNameRequired": "نام کامل حداقل باید ۲ حرف باشد.",
+      "invalidPhone": "شماره تلفن معتبر وارد کنید.",
+      "invalidAge": "سن باید عددی بین ۰ تا ۱۳۰ باشد.",
+      "duplicateTazkira": "این نمبر تذکره قبلاً برای حساب دیگری ثبت شده است.",
+      "generic": "خطایی در ذخیره اطلاعات رخ داد. دوباره تلاش کنید."
+    }
+  },
+  "patientBooking": {
+    "selectDoctor": "انتخاب داکتر متخصص",
+    "chooseDate": "انتخاب تاریخ",
+    "chooseTime": "انتخاب ساعت ویزیت",
+    "reasonLabel": "علت مراجعه (اختیاری)",
+    "reasonPlaceholder": "علائم یا دلیل مراجعه خود را کوتاه بنویسید...",
+    "consultationFee": "فیس ویزیت",
+    "currency": "افغانی",
+    "bookButton": "ثبت و رزرو نوبت",
+    "booking": "در حال ثبت نوبت...",
+    "profileRequiredTitle": "تکمیل پروفایل الزامی است",
+    "profileRequiredDesc": "برای رزرو نوبت، ابتدا شماره تلفن و نمبر تذکره خود را در صفحه پروفایل ثبت کنید.",
+    "goToProfile": "تکمیل پروفایل",
+    "noDoctors": "در حال حاضر هیچ داکتر فعالی برای رزرو وجود ندارد.",
+    "slotBooked": "رزرو شده",
+    "upcomingTitle": "نوبت پیش‌رو",
+    "seeAll": "مشاهده همه",
+    "noUpcoming": "هنوز نوبت پیش‌رویی ندارید.",
+    "stats": {
+      "visits": "ویزیت‌ها",
+      "upcoming": "پیش‌رو",
+      "doctorsSeen": "داکتران"
+    },
+    "howItWorks": {
+      "title": "نحوه رزرو نوبت",
+      "step1Title": "انتخاب داکتر و زمان",
+      "step1Desc": "داکتر، روز و ساعت آزاد مورد نظر خود را انتخاب کنید.",
+      "step2Title": "ثبت آنی نوبت",
+      "step2Desc": "نوبت شما بلافاصله در لیست داکتر ثبت و قفل می‌شود.",
+      "step3Title": "پیگیری زنده وضعیت",
+      "step3Desc": "تغییر وضعیت نوبت را بدون رفرش در داشبورد ببینید.",
+      "step4Title": "مشاهده یادداشت طبی",
+      "step4Desc": "پس از ویزیت، تشخیص و توصیه‌های داکتر را بخوانید."
+    },
+    "success": "نوبت شما با موفقیت ثبت شد! می‌توانید وضعیت آن را در بخش «نوبت‌های من» پیگیری کنید.",
+    "errors": {
+      "unauthorized": "لطفاً دوباره وارد حساب خود شوید.",
+      "profileIncomplete": "لطفاً ابتدا شماره تلفن و نمبر تذکره خود را در پروفایل تکمیل کنید.",
+      "invalidInput": "لطفاً داکتر، تاریخ و ساعت معتبر انتخاب کنید.",
+      "pastTime": "نمی‌توانید برای زمان‌های گذشته نوبت بگیرید.",
+      "alreadyBooked": "متأسفانه این ساعت قبلاً توسط مریض دیگری رزرو شده است. لطفاً ساعت دیگری انتخاب کنید.",
+      "generic": "خطایی در ثبت نوبت رخ داد. دوباره تلاش کنید."
+    }
+  },
+  "patientAppointments": {
+    "title": "نوبت‌های من",
+    "liveConnected": "آپدیت زنده فعال است",
+    "tabs": {
+      "upcoming": "نوبت‌های آینده",
+      "past": "نوبت‌های گذشته"
+    },
+    "status": {
+      "pending": "در انتظار ویزیت",
+      "in_progress": "در حال مراجعه",
+      "completed": "تکمیل شده",
+      "cancelled": "لغو شده",
+      "no_show": "عدم حضور"
+    },
+    "reason": "علت مراجعه",
+    "fee": "فیس ویزیت",
+    "currency": "افغانی",
+    "cancelButton": "لغو نوبت",
+    "cancelling": "در حال لغو...",
+    "emptyUpcoming": "هیچ نوبت آینده‌ای ندارید.",
+    "emptyPast": "هنوز هیچ نوبت گذشته‌ای ثبت نشده است.",
+    "bookNew": "رزرو نوبت جدید",
+    "liveUpdateNotice": "وضعیت یکی از نوبت‌های شما به‌صورت زنده به‌روزرسانی شد."
+  },
+  "patientMedicalNotes": {
+    "title": "Medical notes",
+    "diagnosis": "Diagnosis",
+    "symptoms": "Symptoms",
+    "doctorNotes": "Doctor's notes",
+    "emptyTitle": "No medical notes yet",
+    "emptyDesc": "Once your doctor completes a consultation, your diagnosis and private notes will appear here."
   }
 }
