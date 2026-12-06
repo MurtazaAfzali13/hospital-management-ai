@@ -2,7 +2,15 @@ import { Suspense } from 'react';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { ArrowLeft, ArrowRight, Banknote, CalendarPlus, Clock, Stethoscope } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Banknote,
+  CalendarPlus,
+  Clock,
+  Stethoscope,
+  ZoomIn,
+} from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { createClient } from '@/lib/supabase/server';
 import type { DoctorWithProfile, WorkingHours } from '@/types/database';
@@ -72,17 +80,25 @@ async function DoctorDetailsContent({
 
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-12">
-          {/* عکس پرتره داکتر */}
-          <div className="relative min-h-[340px] bg-slate-100 md:col-span-5">
+          {/* عکس پرتره داکتر (کلیک‌پذیر برای باز شدن در مودال) */}
+          <Link
+            href={`/doctors/${doctor.id}/image`}
+            className="group relative block min-h-[340px] cursor-zoom-in overflow-hidden bg-slate-100 md:col-span-5"
+          >
             <Image
               src={doctor.profiles.avatar_url || '/images/doctors/doctor-1.webp'}
               alt={displayName}
               fill
               sizes="(max-width: 768px) 100vw, 40vw"
-              className="object-cover object-top"
+              className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
               priority
             />
-          </div>
+            <div className="absolute inset-0 flex items-center justify-center bg-slate-900/0 transition-colors duration-300 group-hover:bg-slate-900/20">
+              <span className="flex h-11 w-11 scale-90 items-center justify-center rounded-full bg-white/90 text-slate-900 opacity-0 shadow-md transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
+                <ZoomIn className="h-5 w-5" />
+              </span>
+            </div>
+          </Link>
 
           {/* جزئیات کامل داکتر */}
           <div className="flex flex-col justify-between space-y-6 p-6 md:col-span-7 md:p-8">
