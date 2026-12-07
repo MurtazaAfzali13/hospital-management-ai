@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Plus,
   Search,
@@ -13,9 +13,9 @@ import {
 import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link, useRouter, usePathname } from "@/i18n/routing";
-import { createClient } from "@/lib/supabase/client";
-import { useLanguage } from "./LanguageContext";
-import { useBooking } from "./BookingContext";
+import { useLanguage } from "../layout/LanguageContext";
+import { useBooking } from "../layout/BookingContext";
+import { useAuth } from "@/components/layout/AuthContext";
 
 const navItems = [
   { key: "services", href: "/services" },
@@ -32,64 +32,9 @@ export default function Navbar() {
   const pathname = usePathname();
   const { setLanguage } = useLanguage();
   const { openBooking, openSearch } = useBooking();
+  const { isLoggedIn, dashboardHref, signOut } = useAuth();
 
   const [menu, setMenu] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [dashboardHref, setDashboardHref] = useState(
-    "/dashboard/patient/profile"
-  );
-
-  useEffect(() => {
-    const supabase = createClient();
-
-    const checkUser = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        setIsLoggedIn(false);
-        return;
-      }
-
-      setIsLoggedIn(true);
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role, phone, tazkira_number")
-        .eq("id", user.id)
-        .single();
-
-      if (profile?.role === "doctor") {
-        setDashboardHref("/dashboard/doctor");
-      } else if (profile?.role === "admin") {
-        setDashboardHref("/dashboard/admin");
-      } else {
-        const isComplete = Boolean(
-          profile?.phone?.trim() && profile?.tazkira_number?.trim()
-        );
-        setDashboardHref(
-          isComplete ? "/dashboard/patient" : "/dashboard/patient/profile"
-        );
-      }
-    };
-
-    checkUser();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        checkUser();
-      } else {
-        setIsLoggedIn(false);
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
 
   const handleLanguageChange = (nextLocale: "en" | "fa") => {
     if (nextLocale === locale) return;
@@ -98,12 +43,8 @@ export default function Navbar() {
   };
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    setIsLoggedIn(false);
     setMenu(false);
-    router.push("/");
-    router.refresh();
+    await signOut();
   };
 
   return (

@@ -3,6 +3,8 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
+import { useRouter } from "next/navigation";
+
 import {
   Stethoscope,
   Calendar as CalendarIcon,
@@ -68,6 +70,7 @@ export function PatientBookingDashboard({
   const t = useTranslations("patientBooking");
   const locale = useLocale();
   const isRtl = locale === "fa";
+  const router=useRouter()
 
   const [selectedDoctorId, setSelectedDoctorId] = useState<string>(
     doctors[0]?.id ?? ""
@@ -137,6 +140,8 @@ export function PatientBookingDashboard({
         setFeedback({ type: "success", message: t("success") });
         setSelectedSlot("");
         setReason("");
+        router.push(`/${locale}/dashboard/patient/appointments`);
+        router.refresh();
       } else {
         setFeedback({
           type: "error",

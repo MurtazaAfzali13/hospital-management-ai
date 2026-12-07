@@ -22,12 +22,14 @@ export function LampAuthLayout({
 
   const [isOn, setIsOn] = useState(false);
   const [pullOffset, setPullOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const isDraggingRef = useRef(false);
   const startYRef = useRef(0);
   const didDragToggleRef = useRef(false);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     isDraggingRef.current = true;
+    setDragging(true);
     didDragToggleRef.current = false;
     startYRef.current = e.clientY;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -46,7 +48,8 @@ export function LampAuthLayout({
   const handlePointerUp = () => {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
-    if (!didDragToggleRef.current && pullOffset < 10) {
+    setDragging(false);
+    if (!didDragToggleRef.current) {
       setPullOffset(24);
       setIsOn((prev) => !prev);
       setTimeout(() => setPullOffset(0), 180);
@@ -63,158 +66,197 @@ export function LampAuthLayout({
   return (
     <div
       dir="ltr"
-      className="relative min-h-screen w-full overflow-x-hidden bg-[#050308] text-white flex items-center justify-center py-6 px-4 select-none"
+      className="relative flex min-h-[100dvh] w-full select-none items-center justify-center overflow-hidden bg-[#050308] px-4 py-10 text-white"
     >
       {/* دکمه تغییر زبان */}
       <button
         type="button"
         onClick={toggleLocale}
-        className="fixed top-5 right-5 z-50 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-white/80 backdrop-blur-md transition hover:bg-white/15 hover:text-white cursor-pointer"
+        className="fixed right-4 top-4 z-50 cursor-pointer rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-white/80 backdrop-blur-md transition hover:bg-white/15 hover:text-white"
       >
         {locale === "fa" ? "English" : "فارسی"}
       </button>
 
-      {/* نور پس‌زمینه و ذرات معلق گل‌آبی */}
-      <div
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
-          isOn ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <div className="absolute top-[10%] left-[55%] -translate-x-1/2 h-[540px] w-[540px] rounded-full bg-fuchsia-500/20 blur-[120px]" />
-        <div className="absolute top-[22%] left-[58%] -translate-x-1/2 h-[340px] w-[400px] rounded-full bg-pink-500/25 blur-[95px]" />
-
-        <span className="absolute top-[14%] left-[20%] h-3 w-3 rounded-full bg-pink-400/30 blur-[2px] animate-pulse" />
-        <span className="absolute top-[26%] left-[80%] h-4 w-4 rounded-full bg-fuchsia-400/25 blur-[3px] animate-pulse" />
-        <span className="absolute top-[65%] left-[24%] h-2.5 w-2.5 rounded-full bg-pink-300/30 blur-[2px] animate-pulse" />
-        <span className="absolute top-[76%] left-[82%] h-3.5 w-3.5 rounded-full bg-purple-400/25 blur-[3px] animate-pulse" />
-      </div>
-
-      {/* صحنه اصلی با ابعاد هماهنگ برای چراغ و کارت */}
-      <div className="relative z-10 w-full max-w-[820px] min-h-[680px] flex justify-center items-start pt-[215px] pb-10">
-        {/* SVG چراغ قوس‌دار - کلاهک بالاتر آورده شده است */}
-        <svg
-          viewBox="0 0 820 680"
-          preserveAspectRatio="xMidYMin meet"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+      {/* ستون اصلی: چراغ + نور + فرم */}
+      <div className="relative z-10 w-full max-w-[390px] md:ml-[190px] md:pb-8">
+        {/* ---------- نور و درخشش پس‌زمینه ---------- */}
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 top-0 transition-opacity duration-1000 ${
+            isOn ? "opacity-100" : "opacity-0"
+          }`}
         >
-          <defs>
-            <linearGradient id="brassDome" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#5a451a" />
-              <stop offset="45%" stopColor="#c5a14d" />
-              <stop offset="80%" stopColor="#7a6024" />
-              <stop offset="100%" stopColor="#3c2d10" />
-            </linearGradient>
+          <div className="absolute left-1/2 top-[20px] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-fuchsia-600/25 blur-[110px] sm:h-[640px] sm:w-[640px]" />
+          <div className="absolute left-1/2 top-[40px] h-[300px] w-[360px] -translate-x-1/2 rounded-full bg-pink-500/30 blur-[80px]" />
 
-            <linearGradient id="baseGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#7a7a82" />
-              <stop offset="50%" stopColor="#d4d4dc" />
-              <stop offset="100%" stopColor="#5c5c64" />
-            </linearGradient>
+          <span className="absolute -left-6 top-[18%] h-3 w-3 animate-pulse rounded-full bg-pink-400/40 blur-[2px]" />
+          <span className="absolute -right-4 top-[30%] h-4 w-4 animate-pulse rounded-full bg-fuchsia-400/35 blur-[3px]" />
+          <span className="absolute left-[8%] top-[70%] h-2.5 w-2.5 animate-pulse rounded-full bg-pink-300/40 blur-[2px]" />
+          <span className="absolute right-[6%] top-[82%] h-3.5 w-3.5 animate-pulse rounded-full bg-purple-400/35 blur-[3px]" />
+          <span className="absolute left-[40%] -top-6 h-2 w-2 animate-pulse rounded-full bg-pink-200/40 blur-[1px]" />
+        </div>
 
-            <linearGradient id="pinkBeam" x1="0.5" y1="0" x2="0.5" y2="1">
-              <stop offset="0%" stopColor="#f472b6" stopOpacity="0.65" />
-              <stop offset="35%" stopColor="#d946ef" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#ec4899" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          {/* پایه چراغ */}
-          <ellipse cx="135" cy="618" rx="56" ry="14" fill="#3a3a42" />
-          <path
-            d="M79 605 L79 618 A56 14 0 0 0 191 618 L191 605 Z"
-            fill="url(#baseGrad)"
+        {/* ---------- مخروط نور ---------- */}
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute left-1/2 top-[54px] -bottom-16 z-0 w-[min(680px,100vw)] -translate-x-1/2 blur-[14px] transition-opacity duration-1000 ${
+            isOn ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <div
+            className="h-full w-full bg-gradient-to-b from-pink-400/60 via-fuchsia-500/20 to-transparent"
+            style={{
+              clipPath:
+                "polygon(calc(50% - 72px) 0, calc(50% + 72px) 0, 100% 100%, 0 100%)",
+            }}
           />
-          <ellipse cx="135" cy="605" rx="56" ry="13" fill="#e4e4ec" />
+        </div>
 
-          {/* میله قوس‌دار بلندتر */}
-          <path
-            d="M135 605 C 135 165, 270 25, 515 55"
-            stroke="#c8c8d2"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
+        {/* ---------- میله + پایه (یک محفظه‌ی واحد؛ پایه ته محفظه است) ---------- */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 top-[18px] z-10 w-[380px]"
+          style={{ left: "calc(50% - 440px)" }}
+        >
+          {/* پایه: بیضی سفید بالایی مرکزش 20px بالاتر از لبه پایین محفظه است */}
+          <svg
+            viewBox="0 0 112 34"
+            className="absolute bottom-0 hidden h-[34px] w-[112px] md:block"
+            style={{ left: "14px" }}
+          >
+            <defs>
+              <linearGradient id="baseGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#7a7a82" />
+                <stop offset="50%" stopColor="#d4d4dc" />
+                <stop offset="100%" stopColor="#5c5c64" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="56" cy="22" rx="56" ry="12" fill="#3a3a42" />
+            <path d="M0 14 L0 22 A56 12 0 0 0 112 22 L112 14 Z" fill="url(#baseGrad)" />
+            <ellipse cx="56" cy="14" rx="56" ry="12" fill="#e4e4ec" />
+          </svg>
 
-          {/* مخروط نور گل‌آبی */}
-          <polygon
-            points="455,126 605,126 785,660 275,660"
-            fill="url(#pinkBeam)"
-            className={`transition-opacity duration-700 ${
+          {/* میله: ته آن دقیقاً مرکز دایره سفید پایه (bottom-[20px]) و x=70 */}
+          <svg
+            viewBox="0 0 380 640"
+            preserveAspectRatio="none"
+            className="absolute left-0 top-0 bottom-[20px] h-[calc(100%-20px)] w-full overflow-visible"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="rodGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#9a9aa4" />
+                <stop offset="50%" stopColor="#e2e2ea" />
+                <stop offset="100%" stopColor="#8a8a94" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M70 640 C 70 150, 170 -10, 378 2"
+              stroke="url(#rodGrad)"
+              strokeWidth="7"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        </div>
+
+        {/* ---------- کلاهک چراغ ---------- */}
+        <div className="relative z-30 mx-auto h-[60px] w-[150px]">
+          <svg viewBox="0 0 150 60" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
+            <defs>
+              <linearGradient id="brassDome" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#5a451a" />
+                <stop offset="45%" stopColor="#d4ad55" />
+                <stop offset="80%" stopColor="#7a6024" />
+                <stop offset="100%" stopColor="#3c2d10" />
+              </linearGradient>
+              <radialGradient id="bulbGlow">
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="35%" stopColor="#f9a8d4" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#ec4899" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+
+            <ellipse
+              cx="75"
+              cy="52"
+              rx="75"
+              ry="8"
+              fill={isOn ? "#f0abfc" : "#18130a"}
+              className="transition-all duration-500"
+            />
+            {isOn && <circle cx="75" cy="55" r="26" fill="url(#bulbGlow)" />}
+            <path d="M0 52 C 2 -6, 148 -6, 150 52 Z" fill="url(#brassDome)" />
+            <path
+              d="M22 38 C 30 10, 70 2, 100 6"
+              stroke="#fff"
+              strokeOpacity="0.25"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {/* نور زیر کلاهک */}
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute left-1/2 top-[50px] h-10 w-[180px] -translate-x-1/2 rounded-full bg-pink-300/70 blur-xl transition-opacity duration-700 ${
               isOn ? "opacity-100" : "opacity-0"
             }`}
           />
 
-          {/* دهانه داخلی کلاهک */}
-          <ellipse
-            cx="530"
-            cy="124"
-            rx="78"
-            ry="14"
-            fill={isOn ? "#e879f9" : "#18130a"}
-            className="transition-all duration-500"
-          />
+          {/* زنجیر تعاملی */}
+          <div
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            title={isOn ? t("turnOff") : t("pullChain")}
+            className="group absolute left-[118px] top-[50px] z-40 -mx-3 flex cursor-grab touch-none flex-col items-center px-3 pb-3 active:cursor-grabbing"
+            style={{
+              transform: `translateY(${pullOffset}px)`,
+              transition: dragging
+                ? "none"
+                : "transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)",
+            }}
+          >
+            <div className="h-7 w-[2px] border-l-2 border-dotted border-amber-200/80" />
+            <div className="h-4 w-4 rounded-full bg-gradient-to-br from-amber-100 via-amber-300 to-amber-600 shadow-[0_0_12px_rgba(251,191,36,0.75)] transition-transform group-hover:scale-125" />
 
-          {/* درخشش لامپ */}
-          {isOn && (
-            <>
-              <circle cx="530" cy="128" r="24" fill="#f472b6" opacity="0.65" />
-              <circle cx="530" cy="128" r="10" fill="#ffffff" />
-            </>
-          )}
-
-          {/* کلاهک طلایی چراغ */}
-          <path
-            d="M452 124 C 454 60, 606 60, 608 124 Z"
-            fill="url(#brassDome)"
-          />
-        </svg>
-
-        {/* زنجیر تعاملی - دقیقاً زیر لبه راست کلاهک و بالای کارت */}
-        <div
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          title={isOn ? t("turnOff") : t("pullChain")}
-          className="absolute top-[124px] left-[71%] z-30 flex flex-col items-center cursor-grab active:cursor-grabbing group"
-          style={{
-            transform: `translateY(${pullOffset}px)`,
-            transition: isDraggingRef.current
-              ? "none"
-              : "transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)",
-          }}
-        >
-          <div className="h-12 w-[2px] border-l-2 border-dotted border-amber-200/80" />
-          <div className="h-4 w-4 rounded-full bg-gradient-to-br from-amber-100 via-amber-300 to-amber-600 shadow-[0_0_12px_rgba(251,191,36,0.75)] transition-transform group-hover:scale-125" />
-
-          {!isOn && (
-            <div className="pointer-events-none absolute left-7 top-10 flex items-center gap-2 whitespace-nowrap">
-              <span className="h-[1px] w-4 bg-white/30" />
-              <span className="text-[11px] tracking-[0.2em] text-white/60 uppercase animate-pulse">
-                {t("pullChain")}
-              </span>
-            </div>
-          )}
+            {!isOn && (
+              <div className="pointer-events-none absolute left-9 top-6 flex items-center gap-2 whitespace-nowrap">
+                <span className="h-px w-3 bg-white/30" />
+                <span className="animate-pulse text-[10px] uppercase tracking-[0.15em] text-white/60 sm:text-[11px] sm:tracking-[0.2em]">
+                  {t("pullChain")}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* کارت شیشه‌ای فرم - کاملاً زیر چراغ و زنجیر */}
+        {/* ---------- کارت شیشه‌ای فرم ---------- */}
         <div
           dir={locale === "fa" ? "rtl" : "ltr"}
-          className={`relative z-20 md:ml-44 w-full max-w-[390px] rounded-3xl border border-pink-400/25 bg-[#1a0b22]/70 p-7 shadow-[0_0_60px_rgba(236,72,153,0.22)] backdrop-blur-xl transition-all duration-700 ${
+          className={`relative z-20 mt-11 w-full overflow-hidden rounded-3xl border border-pink-400/30 bg-[#1a0b22]/70 p-6 shadow-[0_0_70px_rgba(236,72,153,0.3)] backdrop-blur-xl transition-all duration-1000 sm:p-7 ${
             isOn
-              ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
-              : "opacity-0 translate-y-6 scale-95 pointer-events-none"
+              ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+              : "pointer-events-none translate-y-6 scale-95 opacity-0"
           }`}
         >
-          <div className="mb-5">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              {title}
-            </h1>
-            <p className="mt-1 text-sm italic text-pink-300/80">{subtitle}</p>
-          </div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,rgba(244,114,182,0.38),transparent_60%)]"
+          />
 
-          {children}
+          <div className="relative">
+            <div className="mb-5">
+              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                {title}
+              </h1>
+              <p className="mt-1 text-sm italic text-pink-300/80">{subtitle}</p>
+            </div>
+
+            {children}
+          </div>
         </div>
       </div>
     </div>

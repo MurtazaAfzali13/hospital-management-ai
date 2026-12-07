@@ -9,7 +9,7 @@
     "doctor": "Doctor",
     "admin": "Admin"
   },
-"Navbar": {
+  "Navbar": {
     "brand": "CareWell",
     "tag": "Healthcare, with heart.",
     "services": "Our Services",
@@ -20,7 +20,9 @@
     "signin": "Sign In",
     "book": "Book Appointment",
     "search": "Search",
-    "menu": "Menu"
+    "menu": "Menu",
+    "dashboard": "My Dashboard",
+    "signout": "Sign Out"
   },
   "Auth": {
     "pullChain": "PULL THE CHAIN",
@@ -131,11 +133,26 @@
       "title": "Our Core Values",
       "subtitle": "More than principles on a page — these are the promises we bring to every patient, every day.",
       "stats": [
-        { "value": "20", "label": "Years of Experience" },
-        { "value": "10,000", "label": "Satisfied Patients" },
-        { "value": "500", "label": "Qualified Staff" },
-        { "value": "100", "label": "Medical Services Offered" },
-        { "value": "50", "label": "Awards & Recognitions" }
+        {
+          "value": "20",
+          "label": "Years of Experience"
+        },
+        {
+          "value": "10,000",
+          "label": "Satisfied Patients"
+        },
+        {
+          "value": "500",
+          "label": "Qualified Staff"
+        },
+        {
+          "value": "100",
+          "label": "Medical Services Offered"
+        },
+        {
+          "value": "50",
+          "label": "Awards & Recognitions"
+        }
       ],
       "items": [
         {

@@ -5,12 +5,13 @@ import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import "../globals.css";
 
-import { LanguageProvider } from "@/components/homepage/LanguageContext";
-import { BookingProvider } from "@/components/homepage/BookingContext";
+import { LanguageProvider } from "@/components/layout/LanguageContext";
+import { BookingProvider } from "@/components/layout/BookingContext";
 import Navbar from "@/components/homepage/Navbar";
 import Footer from "@/components/homepage/Footer";
 import AppointmentModal from "@/components/homepage/AppointmentModal";
 import SearchModal from "@/components/homepage/SearchModal";
+import { AuthProvider } from "@/components/layout/AuthContext";
 
 export const metadata: Metadata = {
   title: "CareWell — Hospital Management System",
@@ -56,7 +57,9 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
+        
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <AuthProvider>
           <LanguageProvider>
             <BookingProvider>
               <Navbar />
@@ -66,7 +69,9 @@ export default async function LocaleLayout({
               <SearchModal />
             </BookingProvider>
           </LanguageProvider>
+          </AuthProvider>
         </NextIntlClientProvider>
+      
       </body>
     </html>
   );

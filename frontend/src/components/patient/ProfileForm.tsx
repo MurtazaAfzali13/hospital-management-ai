@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import { useRouter } from "next/navigation";
 import {
   Lock,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
   updatePatientProfile,
   type UpdateProfileState,
 } from "@/actions/profile";
+import { useAuth } from "@/components/layout/AuthContext";
 
 export interface PatientProfileData {
   full_name: string;
@@ -33,6 +35,8 @@ export function ProfileForm({ email, initialData }: ProfileFormProps) {
   const t = useTranslations("patientProfile");
   const tWorkspace = useTranslations("patientWorkspace");
   const locale = useLocale();
+  const router = useRouter();
+  const { refreshAuth } = useAuth();
 
   const [isPending, startTransition] = useTransition();
   const [state, setState] = useState<UpdateProfileState | null>(null);
@@ -67,6 +71,12 @@ export function ProfileForm({ email, initialData }: ProfileFormProps) {
             ? formData.get("full_name_en")!.toString().trim()
             : formData.get("full_name")!.toString().trim();
         setDisplayName(nextName);
+
+        // همگام‌سازی فوری وضعیت پروفایل در AuthContext مرکزی (Navbar و کل سایت)
+        await refreshAuth();
+
+        router.push(`/${locale}/dashboard/patient`);
+        router.refresh();
       }
     });
   };

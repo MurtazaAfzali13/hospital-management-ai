@@ -13,8 +13,8 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useLanguage } from "./LanguageContext";
-import { useBooking } from "./BookingContext";
+import { useLanguage } from "../layout/LanguageContext";
+import { useBooking } from "../layout/BookingContext";
 
 const data = {
   en: {

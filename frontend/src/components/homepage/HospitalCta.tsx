@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/routing";
-import { useLanguage } from "./LanguageContext";
+import { useLanguage } from "../layout/LanguageContext";
 
 const data = {
   en: {

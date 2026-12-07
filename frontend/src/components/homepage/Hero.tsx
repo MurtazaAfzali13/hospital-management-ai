@@ -8,8 +8,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useLanguage } from "./LanguageContext";
-import { useBooking } from "./BookingContext";
+import { useLanguage } from "../layout/LanguageContext";
+import { useBooking } from "../layout/BookingContext";
 
 const IMAGES = {
   bear: "/images/homepage/hero-bear.webp",

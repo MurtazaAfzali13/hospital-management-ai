@@ -20,10 +20,17 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { Link } from '@/i18n/routing';
+import { Link, useRouter } from '@/i18n/routing';
+import { useAuth } from '@/components/layout/AuthContext';
 
 const VALUE_ICONS: LucideIcon[] = [HeartHandshake, ShieldCheck, Sparkles, HeartPulse];
 const FACILITY_ICONS: LucideIcon[] = [Stethoscope, ScanLine, Microscope];
+
+// مسیر نوار قلب (۳ ضربان) در viewBox ‏1200×90
+const ECG_PATH =
+  'M0 54 H150 L164 44 L178 54 L200 54 L212 22 L230 80 L248 42 L262 54 ' +
+  'H520 L534 44 L548 54 L570 54 L582 22 L600 80 L618 42 L632 54 ' +
+  'H890 L904 44 L918 54 L940 54 L952 22 L970 80 L988 42 L1002 54 H1200';
 
 function IconBox({ icon: Icon, solid = false }: { icon: LucideIcon; solid?: boolean }) {
   return (
@@ -45,6 +52,14 @@ function DirectionArrow() {
 
 export function AboutContent() {
   const t = useTranslations('AboutPage');
+  const router = useRouter();
+  // bookingHref: لاگین نباشد → /login ، لاگین باشد → داشبورد مناسب نقش و وضعیت پروفایل
+  const { bookingHref, isLoading } = useAuth();
+
+  const handleBooking = () => {
+    if (isLoading) return; // تا مشخص شدن وضعیت لاگین، مسیر اشتباه نرود
+    router.push(bookingHref);
+  };
 
   const stats = t.raw('values.stats') as Array<{ value: string; label: string }>;
   const values = t.raw('values.items') as Array<{ title: string; description: string }>;
@@ -404,12 +419,31 @@ export function AboutContent() {
         </div>
       </section>
 
-      {/* ۷. بنر پایانی دعوت به اقدام (CTA) */}
+      {/* ۷. بنر پایانی دعوت به اقدام (CTA) + نوار قلب */}
       <section
         aria-labelledby="cta-title"
-        className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-500 p-8 text-white shadow-lg sm:p-12"
+        className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-500 px-8 pb-28 pt-8 text-white shadow-lg sm:px-12 sm:pb-32 sm:pt-12"
       >
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+        <style>{`
+          @keyframes ecg-sweep {
+            from { -webkit-mask-position: -100% 0; mask-position: -100% 0; }
+            to   { -webkit-mask-position: 200% 0;  mask-position: 200% 0; }
+          }
+          .ecg-pulse {
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.25) 55%, #000 92%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.25) 55%, #000 92%, transparent 100%);
+            -webkit-mask-size: 35% 100%;
+            mask-size: 35% 100%;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            animation: ecg-sweep 3.4s linear infinite;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .ecg-pulse { animation: none; -webkit-mask-image: none; mask-image: none; }
+          }
+        `}</style>
+
+        <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-medium text-teal-50">
               <HeartPulse className="h-4 w-4" />
@@ -423,13 +457,64 @@ export function AboutContent() {
             </p>
           </div>
 
-          <Link
-            href="/doctors"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-teal-700 shadow-md transition-all hover:-translate-y-0.5 hover:bg-slate-50"
+          <button
+            type="button"
+            onClick={handleBooking}
+            disabled={isLoading}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-teal-700 shadow-md transition-all hover:-translate-y-0.5 hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70"
           >
             <span>{t('cta.button')}</span>
             <DirectionArrow />
-          </Link>
+          </button>
+        </div>
+
+        {/* نوار قلب: همیشه از چپ به راست، مستقل از جهت RTL */}
+        <div
+          dir="ltr"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-24"
+        >
+          {/* خط کم‌رنگ ثابت */}
+          <svg
+            viewBox="0 0 1200 90"
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full"
+            fill="none"
+          >
+            <path
+              d={ECG_PATH}
+              stroke="rgba(255,255,255,0.28)"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+
+          {/* پالس درخشان که از چپ به راست حرکت می‌کند */}
+          <div
+            className="ecg-pulse absolute inset-0"
+            style={{
+              filter:
+                'drop-shadow(0 0 6px rgba(255,255,255,0.95)) drop-shadow(0 0 14px rgba(167,243,208,0.8))',
+            }}
+          >
+            <svg
+              viewBox="0 0 1200 90"
+              preserveAspectRatio="none"
+              className="h-full w-full"
+              fill="none"
+            >
+              <path
+                d={ECG_PATH}
+                stroke="#ffffff"
+                strokeWidth="3"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          </div>
         </div>
       </section>
 
@@ -459,14 +544,18 @@ export function AboutContent() {
             </p>
 
             <div className="mt-6">
-              <Link
-                href="/doctors"
-                onClick={() => setSelectedFacilityIdx(null)}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-teal-600 hover:to-emerald-600"
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedFacilityIdx(null);
+                  handleBooking();
+                }}
+                disabled={isLoading}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-teal-600 hover:to-emerald-600 disabled:cursor-wait disabled:opacity-70"
               >
                 <span>{t('cta.button')}</span>
                 <DirectionArrow />
-              </Link>
+              </button>
             </div>
           </div>
         </div>

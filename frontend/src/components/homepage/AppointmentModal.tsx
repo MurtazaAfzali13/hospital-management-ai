@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useLanguage } from "./LanguageContext";
-import { useBooking } from "./BookingContext";
+import { useLanguage } from "../layout/LanguageContext";
+import { useBooking } from "../layout/BookingContext";
 
 const data = {
   en: {

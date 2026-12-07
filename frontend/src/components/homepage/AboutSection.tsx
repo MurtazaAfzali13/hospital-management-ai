@@ -3,7 +3,7 @@
 import { ArrowRight, Users, ShieldCheck, HeartPulse } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
-import { useLanguage } from "./LanguageContext";
+import { useLanguage } from "../layout/LanguageContext";
 
 const data = {
   en: {
