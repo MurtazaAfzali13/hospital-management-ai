@@ -41,49 +41,58 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const loadAuthState = useCallback(async () => {
-    const supabase = createClient();
-    const {
-      data: { user: currentUser },
-    } = await supabase.auth.getUser();
+    try {
+      const supabase = createClient();
+      const {
+        data: { user: currentUser },
+      } = await supabase.auth.getUser();
 
-    if (!currentUser) {
-      setUser(null);
-      setProfile(null);
+      if (!currentUser) {
+        setUser(null);
+        setProfile(null);
+        return;
+      }
+
+      setUser(currentUser);
+
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("role, full_name, phone, tazkira_number")
+        .eq("id", currentUser.id)
+        .single();
+
+      setProfile(
+        profileData
+          ? {
+              role: (profileData.role as UserRole) || "patient",
+              full_name: profileData.full_name ?? null,
+              phone: profileData.phone ?? null,
+              tazkira_number: profileData.tazkira_number ?? null,
+            }
+          : null
+      );
+    } finally {
       setIsLoading(false);
-      return;
     }
-
-    setUser(currentUser);
-
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("role, full_name, phone, tazkira_number")
-      .eq("id", currentUser.id)
-      .single();
-
-    setProfile(
-      profileData
-        ? {
-            role: (profileData.role as UserRole) || "patient",
-            full_name: profileData.full_name ?? null,
-            phone: profileData.phone ?? null,
-            tazkira_number: profileData.tazkira_number ?? null,
-          }
-        : null
-    );
-
-    setIsLoading(false);
   }, []);
 
   useEffect(() => {
     const supabase = createClient();
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
     loadAuthState();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+
       if (session?.user) {
-        loadAuthState();
+        timeoutId = setTimeout(() => {
+          loadAuthState();
+        }, 0);
       } else {
         setUser(null);
         setProfile(null);
@@ -92,6 +101,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
       subscription.unsubscribe();
     };
   }, [loadAuthState]);

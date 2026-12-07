@@ -19,11 +19,8 @@ import { useBooking } from "../layout/BookingContext";
 import { useAuth } from "@/components/layout/AuthContext";
 
 const navItems = [
-  { key: "services", href: "/services" },
   { key: "doctors", href: "/doctors" },
-  { key: "healthPlans", href: "/health-plans" },
   { key: "about", href: "/about" },
-  { key: "contact", href: "/contact" },
 ] as const;
 
 export default function Navbar() {
@@ -33,7 +30,8 @@ export default function Navbar() {
   const pathname = usePathname();
   const { setLanguage } = useLanguage();
   const { openSearch } = useBooking();
-  const { isLoggedIn, isLoading, dashboardHref, signOut } = useAuth();
+  const { isLoggedIn, isLoading, dashboardHref, bookingHref, signOut } =
+    useAuth();
 
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -67,10 +65,10 @@ export default function Navbar() {
     await signOut();
   };
 
-  // رزرو نوبت: لاگین‌کرده ← داشبورد مریض، لاگین‌نکرده ← صفحه ورود
+  // رزرو نوبت: هدایت هوشمند بر اساس وضعیت لاگین، نقش و تکمیل پروفایل
   const handleBook = () => {
     setMenu(false);
-    router.push(isLoggedIn ? "/dashboard/patient" : "/login");
+    router.push(bookingHref);
   };
 
   return (

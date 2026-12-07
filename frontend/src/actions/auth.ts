@@ -8,6 +8,7 @@ type UserRole = "patient" | "doctor" | "admin";
 
 export interface AuthActionResult {
   error?: string;
+  redirectTo?: string;
 }
 
 /**
@@ -66,17 +67,19 @@ export async function registerAction(
     }
   }
 
+  // بستن سشن خودکار ساخته‌شده توسط signUp تا کاربر با لاگین واقعی وارد شود
+  await supabase.auth.signOut();
+
   revalidatePath("/", "layout");
-  // هدایت مستقیم مریض جدید به صفحه تکمیل پروفایل
-  redirect(`/${locale}/dashboard/patient/profile`);
+  redirect(`/${locale}/login?registered=1`);
 }
 
 /**
- * ورود کاربر و هدایت خودکار به داشبورد مخصوص نقش او (patient | doctor | admin)
+ * ورود کاربر و برگرداندن مسیر داشبورد مخصوص نقش او برای ناوبری سمت کلاینت
  */
 export async function loginAction(
   formData: FormData
-): Promise<AuthActionResult | void> {
+): Promise<AuthActionResult> {
   const supabase = await createClient();
 
   const email = String(formData.get("email") || "").trim().toLowerCase();
@@ -97,8 +100,12 @@ export async function loginAction(
     password,
   });
 
-  if (error) {
-    return { error: error.message };
+  if (error || !data.user) {
+    return {
+      error:
+        error?.message ??
+        (locale === "fa" ? "ورود ناموفق بود." : "Login failed."),
+    };
   }
 
   // خواندن نقش و وضعیت تکمیل پروفایل کاربر از جدول profiles
@@ -119,14 +126,14 @@ export async function loginAction(
     const isProfileComplete = Boolean(
       profile?.phone?.trim() && profile?.tazkira_number?.trim()
     );
-    redirect(
-      isProfileComplete
-        ? `/${locale}/dashboard/patient`
-        : `/${locale}/dashboard/patient/profile`
-    );
+    return {
+      redirectTo: isProfileComplete
+        ? "/dashboard/patient"
+        : "/dashboard/patient/profile",
+    };
   }
 
-  redirect(`/${locale}/dashboard/${role}`);
+  return { redirectTo: `/dashboard/${role}` };
 }
 
 /**
