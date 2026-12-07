@@ -1,29 +1,36 @@
 "use client";
 
-import { Link } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import { useLanguage } from "../layout/LanguageContext";
+import { useAuth } from "../layout/AuthContext";
 
 const data = {
   en: {
-    title: "Run your hospital on MediCue",
-    sub: "Put your doctors’ time online, take bookings and payments by Mobile Money or cash, and keep reception and the app in step. Registrations are reviewed by our team before a hospital goes live.",
-    register: "Register your hospital",
-    staff: "Staff sign in",
+    title: "Modern Healthcare, Seamlessly Connected at CareWell",
+    sub: "Book appointments with our verified specialists online, track your visit status in real time, and access your medical notes securely — all in one place.",
+    primaryGuest: "Book an Appointment",
+    primaryLoggedIn: "Go to My Dashboard",
+    secondary: "Doctor & Staff Sign In",
   },
   fa: {
-    title: "شفاخانهٔ خود را با MediCue اداره کنید",
-    sub: "زمان داکتران خود را آنلاین کنید، نوبت‌ها و پرداخت‌ها را با پول موبایل یا نقدی بپذیرید و بخش پذیرش و اپلیکیشن را هماهنگ نگه دارید. ثبت‌نام‌ها پیش از فعال شدن شفاخانه توسط تیم ما بررسی می‌شوند.",
-    register: "ثبت شفاخانهٔ شما",
-    staff: "ورود کارمندان",
+    title: "خدمات صحی مدرن و یکپارچه در شفاخانه کیرول",
+    sub: "با داکتران متخصص ما به‌صورت آنلاین نوبت بگیرید، وضعیت ویزیت خود را زنده پیگیری کنید و به یادداشت‌های طبی خود به‌صورت امن دسترسی داشته باشید.",
+    primaryGuest: "رزرو نوبت آنلاین",
+    primaryLoggedIn: "ورود به داشبورد من",
+    secondary: "ورود داکتران و کادر درمانی",
   },
 };
 
-/* Heartbeat path (viewBox 830 x 80) — flat line with two QRS complexes */
+/* Full-width heartbeat path (viewBox 1400 x 80) — spans edge-to-edge with 3 QRS complexes */
 const ECG_PATH =
-  "M0 37 L405 37 L438 7 L485 70 L524 23 L546 37 L725 37 L758 10 L807 68 L826 47";
+  "M0 42 L230 42 L245 34 L260 42 L278 42 L294 10 L316 72 L338 26 L354 42 " +
+  "L630 42 L645 34 L660 42 L678 42 L694 10 L716 72 L738 26 L754 42 " +
+  "L1040 42 L1055 34 L1070 42 L1088 42 L1104 10 L1126 72 L1148 26 L1164 42 L1400 42";
 
 export default function HospitalCta() {
   const { language } = useLanguage();
+  const { isLoggedIn, bookingHref } = useAuth();
+  const router = useRouter();
   const t = data[language];
 
   return (
@@ -54,7 +61,7 @@ export default function HospitalCta() {
           className="pointer-events-none absolute left-1/2 top-0 h-64 w-[70%] -translate-x-1/2 rounded-full bg-teal-400/10 blur-3xl"
         />
 
-        <div className="relative">
+        <div className="relative z-10">
           <h2 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-[44px]">
             {t.title}
           </h2>
@@ -63,30 +70,35 @@ export default function HospitalCta() {
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-6">
-            <Link
-              href="/register-hospital"
-              className="inline-flex h-12 items-center justify-center rounded-full bg-teal-500 px-8 text-sm font-bold text-white shadow-[0_0_32px_rgba(20,184,166,0.45)] transition hover:bg-teal-400 hover:shadow-[0_0_40px_rgba(45,212,191,0.6)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300"
+            <button
+              type="button"
+              onClick={() => router.push(bookingHref)}
+              className="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-teal-500 px-8 text-sm font-bold text-white shadow-[0_0_32px_rgba(20,184,166,0.45)] transition hover:bg-teal-400 hover:shadow-[0_0_40px_rgba(45,212,191,0.6)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300"
             >
-              {t.register}
-            </Link>
-            <Link
-              href="/staff/login"
-              className="inline-flex h-12 items-center justify-center rounded-full px-4 text-sm font-bold text-white transition hover:text-teal-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300"
-            >
-              {t.staff}
-            </Link>
+              {isLoggedIn ? t.primaryLoggedIn : t.primaryGuest}
+            </button>
+
+            {!isLoggedIn && (
+              <Link
+                href="/login"
+                className="inline-flex h-12 items-center justify-center rounded-full px-4 text-sm font-bold text-white transition hover:text-teal-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300"
+              >
+                {t.secondary}
+              </Link>
+            )}
           </div>
         </div>
 
-        {/* Animated ECG line — always LTR, never mirrored in Persian */}
+        {/* Full-width Animated ECG line — always LTR, edge-to-edge */}
         <div
           dir="ltr"
           aria-hidden
-          className="pointer-events-none absolute bottom-6 left-0 w-[90%] sm:bottom-8 sm:w-[64%]"
+          className="pointer-events-none absolute inset-x-0 bottom-5 h-16 w-full sm:bottom-7 sm:h-20"
         >
           <svg
-            viewBox="0 0 830 80"
-            className="h-auto w-full overflow-visible"
+            viewBox="0 0 1400 80"
+            preserveAspectRatio="none"
+            className="h-full w-full overflow-visible"
             fill="none"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -103,6 +115,7 @@ export default function HospitalCta() {
               d={ECG_PATH}
               stroke="#14b8a6"
               strokeWidth="2.5"
+              vectorEffect="non-scaling-stroke"
             />
 
             {/* long soft trail */}
@@ -112,8 +125,9 @@ export default function HospitalCta() {
               pathLength={1}
               stroke="#2dd4bf"
               strokeWidth="2.5"
-              strokeDasharray="0.3 1.5"
+              strokeDasharray="0.25 1.55"
               opacity="0.55"
+              vectorEffect="non-scaling-stroke"
             />
 
             {/* glowing bright head */}
@@ -123,8 +137,9 @@ export default function HospitalCta() {
               pathLength={1}
               stroke="#5eead4"
               strokeWidth="5"
-              strokeDasharray="0.06 1.74"
+              strokeDasharray="0.05 1.75"
               filter="url(#ecg-glow)"
+              vectorEffect="non-scaling-stroke"
             />
             <path
               className="ecg-head"
@@ -132,7 +147,8 @@ export default function HospitalCta() {
               pathLength={1}
               stroke="#ccfbf1"
               strokeWidth="2.5"
-              strokeDasharray="0.06 1.74"
+              strokeDasharray="0.05 1.75"
+              vectorEffect="non-scaling-stroke"
             />
           </svg>
         </div>

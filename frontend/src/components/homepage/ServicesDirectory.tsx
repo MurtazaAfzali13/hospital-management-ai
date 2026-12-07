@@ -91,69 +91,156 @@ export default function ServicesDirectory() {
   const t = data[language];
 
   return (
-    <section className="bg-background px-6 py-16 lg:px-12 lg:py-20">
+    <section className="relative isolate overflow-hidden bg-background px-6 py-16 lg:px-12 lg:py-24">
+      <style>{`
+        @keyframes sd-in {
+          from { opacity: 0; transform: translateY(24px) scale(0.97); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes sd-pulse-ring {
+          0%   { transform: scale(0.85); opacity: 0.7; }
+          100% { transform: scale(1.7);  opacity: 0; }
+        }
+        .sd-in   { animation: sd-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .sd-ring { animation: sd-pulse-ring 2.4s ease-out infinite; }
+        @media (prefers-reduced-motion: reduce) {
+          .sd-in, .sd-ring { animation: none; }
+        }
+      `}</style>
+
+      {/* پس‌زمینه: شبکه‌ی خطی محو و هاله‌های نور */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 opacity-60 [background-image:linear-gradient(to_right,rgba(120,120,140,0.10)_1px,transparent_1px),linear-gradient(to_bottom,rgba(120,120,140,0.10)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-28 start-[12%] -z-10 size-[420px] rounded-full bg-primary/15 blur-[120px]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-36 end-[8%] -z-10 size-[460px] rounded-full bg-primary/10 blur-[140px]"
+      />
+
       <div className="mx-auto max-w-[1304px]">
-        <div className="mb-10 grid gap-6 md:grid-cols-2">
-          <div>
-            <p className="mb-3 text-[10px] font-bold tracking-[0.12em] text-muted-foreground">
-              — &nbsp; {t.eye}
+        {/* سربرگ */}
+        <div className="mb-12 grid gap-8 md:grid-cols-2 md:items-end">
+          <div className="sd-in">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-[10px] font-bold tracking-[0.14em] text-primary">
+              <span className="size-1.5 animate-pulse rounded-full bg-primary" />
+              {t.eye}
             </p>
-            <h2 className="text-[36px] font-extrabold leading-tight">
+            <h2 className="text-[36px] font-extrabold leading-[1.15] tracking-tight sm:text-[46px]">
               {t.title1}
               <br />
-              <span className="text-primary">{t.title2}</span>
+              <span className="bg-gradient-to-r from-primary to-primary/55 bg-clip-text text-transparent">
+                {t.title2}
+              </span>
             </h2>
           </div>
-          <div className="md:ps-12">
-            <p className="max-w-sm text-xs leading-6 text-muted-foreground">
+
+          <div className="sd-in md:ps-12" style={{ animationDelay: "120ms" }}>
+            <p className="max-w-sm border-s-2 border-primary/40 ps-4 text-xs leading-6 text-muted-foreground sm:text-sm sm:leading-7">
               {t.sub}
             </p>
             <Button
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-6 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
+              className="group relative mt-6 inline-flex h-11 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-7 text-xs font-semibold text-primary-foreground shadow-[0_12px_26px_-8px] shadow-primary/60 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-8px] hover:shadow-primary/70"
               onClick={() => openBooking()}
             >
-              {t.cta}
-              <ArrowRight className="size-4 rtl:rotate-180" />
+              {/* درخشش عبوری */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-white/25 transition-all duration-700 group-hover:left-[150%]"
+              />
+              <span className="relative">{t.cta}</span>
+              <ArrowRight className="relative size-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
             </Button>
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* کارت‌های خدمات */}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {t.items.map((item, i) => {
             const Icon = icons[i] ?? Stethoscope;
             return (
-              <Button
+              <button
                 key={item}
-                variant="outline"
-                className="relative h-auto min-h-44 flex-col items-start justify-start gap-4 whitespace-normal rounded-2xl border-border p-6 text-start shadow-none hover:border-primary/40"
+                type="button"
                 onClick={() => openBooking(keys[i])}
+                style={{ animationDelay: `${i * 90}ms` }}
+                className="sd-in group relative isolate flex min-h-52 cursor-pointer flex-col items-start justify-start gap-4 overflow-hidden rounded-3xl border border-border/80 bg-card p-6 text-start whitespace-normal shadow-sm transition-all duration-500 hover:-translate-y-2 hover:border-primary hover:shadow-[0_28px_50px_-20px] hover:shadow-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary">
-                  <Icon className="size-6" strokeWidth={1.5} />
+                {/* لایه‌ی رنگی که از پایین بالا می‌آید */}
+                <span
+                  aria-hidden
+                  className="absolute inset-0 -z-10 translate-y-full bg-gradient-to-br from-primary to-primary/75 transition-transform duration-500 ease-out group-hover:translate-y-0"
+                />
+
+                {/* حلقه‌های تزئینی گوشه */}
+                <span
+                  aria-hidden
+                  className="absolute -bottom-10 -end-10 -z-10 size-36 rounded-full border border-primary/15 transition-colors duration-500 group-hover:border-white/25"
+                />
+                <span
+                  aria-hidden
+                  className="absolute -bottom-16 -end-16 -z-10 size-52 rounded-full border border-primary/10 transition-colors duration-500 group-hover:border-white/15"
+                />
+
+                {/* شماره‌ی بزرگ و محو */}
+                <span
+                  aria-hidden
+                  className="absolute end-5 bottom-3 -z-10 text-6xl font-black leading-none text-primary/[0.07] transition-colors duration-500 group-hover:text-white/15"
+                >
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <ArrowUpRight className="absolute end-5 top-5 size-4 text-primary rtl:-scale-x-100" />
-                <span className="text-sm font-bold">{item}</span>
-                <span className="max-w-xs text-[11px] font-normal leading-5 text-muted-foreground">
+
+                {/* آیکن */}
+                <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15 transition-all duration-500 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-white group-hover:text-primary group-hover:ring-white/40">
+                  <Icon className="size-7" strokeWidth={1.5} />
+                </span>
+
+                {/* فلش گوشه */}
+                <span className="absolute end-5 top-5 grid size-9 place-items-center rounded-full border border-primary/25 bg-primary/10 text-primary transition-all duration-500 group-hover:translate-x-0 group-hover:rotate-45 group-hover:border-white/50 group-hover:bg-white group-hover:text-primary rtl:group-hover:-rotate-45">
+                  <ArrowUpRight className="size-4 rtl:-scale-x-100" />
+                </span>
+
+                <span className="text-[15px] font-bold transition-colors duration-500 group-hover:text-primary-foreground">
+                  {item}
+                </span>
+                <span className="max-w-xs text-[11px] font-normal leading-5 text-muted-foreground transition-colors duration-500 group-hover:text-primary-foreground/85 sm:text-xs sm:leading-6">
                   {t.desc[i]}
                 </span>
-              </Button>
+              </button>
             );
           })}
         </div>
 
-        <div className="mt-8 grid gap-3 rounded-2xl bg-secondary px-6 py-5 sm:grid-cols-3">
-          {t.trust.map((label, i) => {
-            const Icon = trustIcons[i] ?? Clock;
-            return (
-              <div
-                key={label}
-                className="flex items-center justify-center gap-3 text-xs font-semibold"
-              >
-                <Icon className="size-5 text-primary" />
-                {label}
-              </div>
-            );
-          })}
+        {/* نوار اعتماد */}
+        <div
+          className="sd-in mt-10 rounded-3xl bg-gradient-to-r from-primary/60 via-primary/10 to-primary/60 p-[1.5px] shadow-[0_24px_50px_-26px] shadow-primary/40"
+          style={{ animationDelay: "620ms" }}
+        >
+          <div className="grid gap-4 rounded-[calc(1.5rem-1px)] bg-secondary/90 px-6 py-6 backdrop-blur-xl sm:grid-cols-3 sm:gap-0">
+            {t.trust.map((label, i) => {
+              const Icon = trustIcons[i] ?? Clock;
+              return (
+                <div
+                  key={label}
+                  className="flex items-center justify-center gap-3 text-xs font-semibold sm:border-s sm:border-border/70 sm:first:border-s-0"
+                >
+                  <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/20">
+                    <span
+                      aria-hidden
+                      className="sd-ring absolute inset-0 rounded-full bg-primary/25"
+                      style={{ animationDelay: `${i * 0.6}s` }}
+                    />
+                    <Icon className="relative size-5" />
+                  </span>
+                  {label}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

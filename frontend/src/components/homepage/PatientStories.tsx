@@ -9,6 +9,7 @@ import {
   Activity,
   Stethoscope,
   ShieldCheck,
+  Quote,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "../layout/LanguageContext";
@@ -69,6 +70,12 @@ const images = [
 const icons = [HeartPulse, Activity, Stethoscope, ShieldCheck];
 const departments = ["specialist", "chronic", "specialist", "preventive"];
 
+/** «James, 62 · Cardiac care» → { person: "James, 62", category: "Cardiac care" } */
+function splitStory(text: string) {
+  const [person, ...rest] = text.split(" · ");
+  return { person: person.trim(), category: rest.join(" · ").trim() };
+}
+
 export default function PatientStories() {
   const { language } = useLanguage();
   const { openBooking } = useBooking();
@@ -76,27 +83,61 @@ export default function PatientStories() {
   const t = data[language];
 
   return (
-    <section className="bg-background px-6 py-16 lg:px-12 lg:py-20">
-      <div className="mx-auto max-w-[1304px]">
-        <div className="mb-9 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+    <section className="relative overflow-hidden bg-gradient-to-b from-background via-secondary/40 to-background px-6 py-16 lg:px-12 lg:py-24">
+      <style>{`
+        @keyframes ps-in {
+          from { opacity: 0; transform: translateY(20px) scale(0.97); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes ps-ring {
+          0%   { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.45); }
+          100% { box-shadow: 0 0 0 12px hsl(var(--primary) / 0); }
+        }
+        .ps-card { animation: ps-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .ps-ring { animation: ps-ring 2.2s ease-out infinite; }
+        @media (prefers-reduced-motion: reduce) {
+          .ps-card, .ps-ring { animation: none; }
+        }
+      `}</style>
+
+      {/* نورهای تزئینی */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-20 end-[10%] size-[380px] rounded-full bg-primary/15 blur-[120px]" />
+        <div className="absolute -bottom-28 start-[8%] size-[420px] rounded-full bg-primary/10 blur-[130px]" />
+      </div>
+
+      {/* علامت نقل‌قول بزرگ و محو پشت عنوان */}
+      <Quote
+        aria-hidden
+        className="pointer-events-none absolute start-6 top-10 size-40 text-primary/[0.06] rtl:-scale-x-100 lg:start-16"
+        strokeWidth={1}
+      />
+
+      <div className="relative mx-auto max-w-[1304px]">
+        {/* سربرگ */}
+        <div className="mb-10 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
           <div className="min-w-0">
-            <p className="mb-3 text-[10px] font-bold tracking-[0.12em] text-muted-foreground">
-              — &nbsp; {t.eyebrow}
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-[10px] font-bold tracking-[0.14em] text-primary">
+              <Quote className="size-3 rtl:-scale-x-100" />
+              {t.eyebrow}
             </p>
-            <h2 className="text-[32px] font-extrabold leading-tight sm:text-[40px]">
+            <h2 className="text-[32px] font-extrabold leading-[1.15] tracking-tight sm:text-[44px]">
               {t.title1}
               <br />
-              <span className="text-primary">{t.title2}</span>
+              <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+                {t.title2}
+              </span>
             </h2>
-            <p className="mt-3 max-w-[440px] text-xs leading-6 text-muted-foreground">
+            <p className="mt-4 max-w-[480px] text-xs leading-6 text-muted-foreground sm:text-sm sm:leading-7">
               {t.subtitle}
             </p>
           </div>
-          <div className="flex shrink-0 gap-2">
+
+          <div className="flex shrink-0 gap-2.5">
             <Button
               variant="outline"
               size="icon"
-              className="rounded-full"
+              className="size-11 rounded-full border-border/80 bg-background/70 backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary"
               aria-label={t.prev}
               onClick={() => setOffset((offset + 3) % 4)}
             >
@@ -104,7 +145,7 @@ export default function PatientStories() {
             </Button>
             <Button
               size="icon"
-              className="rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+              className="size-11 rounded-full bg-gradient-to-br from-primary to-primary/75 text-primary-foreground shadow-[0_10px_24px_-8px] shadow-primary/70 transition-all hover:-translate-y-0.5 hover:opacity-95"
               aria-label={t.next}
               onClick={() => setOffset((offset + 1) % 4)}
             >
@@ -113,46 +154,107 @@ export default function PatientStories() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* کارت‌های داستان */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((n) => {
             const i = (n + offset) % 4;
             const Icon = icons[i] ?? HeartPulse;
+            const { person, category } = splitStory(t.descriptions[i]);
+            const initial = person.charAt(0);
+
             return (
               <article
-                key={i}
-                className="group min-w-0 rounded-2xl border border-border/70 bg-card pb-5 transition-transform motion-safe:hover:-translate-y-1"
+                key={`${offset}-${i}`}
+                style={{ animationDelay: `${n * 90}ms` }}
+                className="ps-card group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-sm transition-all duration-500 motion-safe:hover:-translate-y-2 hover:border-primary/50 hover:shadow-[0_26px_50px_-20px] hover:shadow-primary/50"
               >
-                <div className="relative">
+                {/* عکس */}
+                <div className="relative aspect-[1.35] w-full overflow-hidden">
                   <img
                     src={images[i]}
                     alt={t.titles[i]}
-                    className="aspect-[1.65] w-full rounded-t-2xl object-cover"
+                    className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
                     loading="lazy"
                   />
-                  <span className="absolute -bottom-5 start-5 grid size-11 place-items-center rounded-full border-4 border-background bg-primary text-primary-foreground">
-                    <Icon className="size-5" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
+
+                  {/* نشان دسته‌ی درمان */}
+                  {category && (
+                    <span className="absolute start-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/30 px-3 py-1 text-[10px] font-semibold text-white backdrop-blur-md">
+                      <Icon className="size-3" />
+                      {category}
+                    </span>
+                  )}
+
+                  {/* آیکن نقل‌قول روی مرز عکس */}
+                  <span className="ps-ring absolute -bottom-5 end-5 grid size-11 place-items-center rounded-full border-4 border-card bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-lg">
+                    <Quote className="size-4 rtl:-scale-x-100" />
                   </span>
                 </div>
-                <div className="px-5 pt-8">
-                  <h3 className="text-sm font-bold">{t.titles[i]}</h3>
-                  <p className="mt-2 min-h-10 text-[11px] leading-5 text-muted-foreground">
-                    {t.descriptions[i]}
-                  </p>
-                  <div className="mt-3 flex justify-end">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-primary"
+
+                {/* متن */}
+                <div className="flex flex-1 flex-col px-5 pb-5 pt-7">
+                  <h3 className="text-[15px] font-bold leading-snug transition-colors duration-300 group-hover:text-primary">
+                    {t.titles[i]}
+                  </h3>
+
+                  <span
+                    aria-hidden
+                    className="mt-3 block h-[3px] w-8 rounded-full bg-primary/60 transition-all duration-500 group-hover:w-16 group-hover:bg-primary"
+                  />
+
+                  {/* بیمار */}
+                  <div className="mt-4 flex items-center gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-primary/60 text-sm font-bold text-primary-foreground shadow-[0_6px_14px_-4px] shadow-primary/60 ring-2 ring-background">
+                      {initial}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold">{person}</p>
+                      {category && (
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {category}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* دکمه رزرو */}
+                  <div className="mt-5 flex justify-end">
+                    <button
+                      type="button"
                       aria-label={`${t.book} ${t.titles[i]}`}
                       onClick={() => openBooking(departments[i])}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary/30 bg-primary/10 py-1 ps-4 pe-1 text-xs font-semibold text-primary transition-all duration-300 hover:border-primary hover:bg-primary hover:text-primary-foreground"
                     >
-                      <ArrowUpRight className="size-4 rtl:-scale-x-100" />
-                    </Button>
+                      <span>{t.book}</span>
+                      <span className="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground transition-all duration-300 group-hover:rotate-12 group-hover:bg-background group-hover:text-primary">
+                        <ArrowUpRight className="size-4 rtl:-scale-x-100" />
+                      </span>
+                    </button>
                   </div>
                 </div>
               </article>
             );
           })}
+        </div>
+
+        {/* نقطه‌های راهنما */}
+        <div className="mt-9 flex items-center justify-center gap-2" role="tablist">
+          {[0, 1, 2, 3].map((d) => (
+            <button
+              key={d}
+              type="button"
+              role="tab"
+              aria-selected={offset === d}
+              aria-label={`${d + 1}`}
+              onClick={() => setOffset(d)}
+              className={`h-2 cursor-pointer rounded-full transition-all duration-500 ${
+                offset === d
+                  ? "w-8 bg-primary shadow-[0_0_12px] shadow-primary/70"
+                  : "w-2 bg-border hover:bg-primary/40"
+              }`}
+            />
+          ))}
         </div>
       </div>
     </section>
