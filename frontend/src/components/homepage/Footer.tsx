@@ -94,8 +94,8 @@ export default function Footer() {
       />
 
       <div className="relative mx-auto max-w-[1304px]">
-        {/* بنر دعوت به رزرو */}
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-[linear-gradient(115deg,#1646b0_0%,#2f86e0_55%,#63c3f7_100%)] px-6 py-10 text-white shadow-[0_30px_60px_-28px_rgba(22,70,176,0.7)] sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-14 lg:py-12">
+        {/* بنر دعوت به رزرو (سبز) */}
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-[linear-gradient(115deg,#047857_0%,#10b981_55%,#6ee7b7_100%)] px-6 py-10 text-white shadow-[0_30px_60px_-28px_rgba(4,120,87,0.7)] sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-14 lg:py-12">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 -z-10 opacity-[0.18] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent_90%)]"
@@ -122,15 +122,15 @@ export default function Footer() {
             type="button"
             disabled={isLoading}
             onClick={handleBook}
-            className="group relative mt-7 inline-flex h-12 w-fit shrink-0 cursor-pointer items-center gap-5 overflow-hidden rounded-full bg-white ps-6 pe-1.5 text-xs font-bold text-slate-900 shadow-[0_14px_30px_-10px_rgba(8,30,100,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-10px_rgba(8,30,100,0.7)] disabled:cursor-wait disabled:opacity-70 lg:mt-0"
+            className="group relative mt-7 inline-flex h-12 w-fit shrink-0 cursor-pointer items-center gap-5 overflow-hidden rounded-full bg-white ps-6 pe-1.5 text-xs font-bold text-slate-900 shadow-[0_14px_30px_-10px_rgba(4,60,40,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-10px_rgba(4,60,40,0.7)] disabled:cursor-wait disabled:opacity-70 lg:mt-0"
           >
             {/* درخشش عبوری */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-blue-200/60 transition-all duration-700 group-hover:left-[150%]"
+              className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-emerald-200/60 transition-all duration-700 group-hover:left-[150%]"
             />
             <span className="relative">{t.ctaButton}</span>
-            <span className="relative grid size-9 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+            <span className="relative grid size-9 place-items-center rounded-full bg-emerald-600 text-white transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
               <ArrowRight className="size-4 rtl:rotate-180" />
             </span>
           </button>
