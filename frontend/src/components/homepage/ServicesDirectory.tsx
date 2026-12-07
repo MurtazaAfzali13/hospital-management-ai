@@ -13,8 +13,9 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/routing";
 import { useLanguage } from "../layout/LanguageContext";
-import { useBooking } from "../layout/BookingContext";
+import { useAuth } from "../layout/AuthContext";
 
 const data = {
   en: {
@@ -75,20 +76,16 @@ const icons = [
   Baby,
   ShieldCheck,
 ];
-const keys = [
-  "primary",
-  "specialist",
-  "diagnostic",
-  "mental",
-  "pediatrics",
-  "preventive",
-];
 const trustIcons = [Clock, ShieldCheck, Users];
 
 export default function ServicesDirectory() {
   const { language } = useLanguage();
-  const { openBooking } = useBooking();
+  const router = useRouter();
+  const { isLoggedIn, isLoading } = useAuth();
   const t = data[language];
+
+  const handleBook = () =>
+    router.push(isLoggedIn ? "/dashboard/patient" : "/login");
 
   return (
     <section className="relative isolate overflow-hidden bg-background px-6 py-16 lg:px-12 lg:py-24">
@@ -144,8 +141,9 @@ export default function ServicesDirectory() {
               {t.sub}
             </p>
             <Button
-              className="group relative mt-6 inline-flex h-11 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-7 text-xs font-semibold text-primary-foreground shadow-[0_12px_26px_-8px] shadow-primary/60 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-8px] hover:shadow-primary/70"
-              onClick={() => openBooking()}
+              className="group relative mt-6 inline-flex h-11 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-7 text-xs font-semibold text-primary-foreground shadow-[0_12px_26px_-8px] shadow-primary/60 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-8px] hover:shadow-primary/70 disabled:cursor-wait disabled:opacity-70"
+              disabled={isLoading}
+              onClick={handleBook}
             >
               {/* درخشش عبوری */}
               <span
@@ -166,9 +164,10 @@ export default function ServicesDirectory() {
               <button
                 key={item}
                 type="button"
-                onClick={() => openBooking(keys[i])}
+                disabled={isLoading}
+                onClick={handleBook}
                 style={{ animationDelay: `${i * 90}ms` }}
-                className="sd-in group relative isolate flex min-h-52 cursor-pointer flex-col items-start justify-start gap-4 overflow-hidden rounded-3xl border border-border/80 bg-card p-6 text-start whitespace-normal shadow-sm transition-all duration-500 hover:-translate-y-2 hover:border-primary hover:shadow-[0_28px_50px_-20px] hover:shadow-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="sd-in group relative isolate flex min-h-52 cursor-pointer flex-col items-start justify-start gap-4 overflow-hidden rounded-3xl border border-border/80 bg-card p-6 text-start whitespace-normal shadow-sm transition-all duration-500 hover:-translate-y-2 hover:border-primary hover:shadow-[0_28px_50px_-20px] hover:shadow-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-wait disabled:opacity-70"
               >
                 {/* لایه‌ی رنگی که از پایین بالا می‌آید */}
                 <span

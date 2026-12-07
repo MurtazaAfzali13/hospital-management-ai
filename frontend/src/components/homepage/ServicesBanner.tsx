@@ -10,9 +10,9 @@ import {
   ArrowRight,
   ArrowUpRight,
 } from "lucide-react";
-import { Link } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import { useLanguage } from "../layout/LanguageContext";
-import { useBooking } from "../layout/BookingContext";
+import { useAuth } from "../layout/AuthContext";
 
 const data = {
   en: {
@@ -73,18 +73,11 @@ const icons = [
   ShieldCheck,
   Users,
 ];
-const keys = [
-  "primary",
-  "specialist",
-  "diagnostic",
-  "chronic",
-  "preventive",
-  "family",
-];
 
 export default function ServicesBanner() {
   const { language } = useLanguage();
-  const { openBooking } = useBooking();
+  const router = useRouter();
+  const { bookingHref, isLoading } = useAuth();
   const t = data[language];
 
   return (
@@ -183,9 +176,10 @@ export default function ServicesBanner() {
               <button
                 key={item}
                 type="button"
-                onClick={() => openBooking(keys[i])}
+                disabled={isLoading}
+                onClick={() => router.push(bookingHref)}
                 style={{ animationDelay: `${i * 90}ms` }}
-                className="sb-card group relative flex h-auto min-h-44 cursor-pointer flex-col items-start justify-start gap-3 overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 text-start whitespace-normal text-slate-900 shadow-[0_10px_34px_rgba(15,60,140,0.18)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:border-white hover:bg-white/95 hover:shadow-[0_24px_50px_-14px_rgba(15,60,140,0.45)]"
+                className="sb-card group relative flex h-auto min-h-44 cursor-pointer flex-col items-start justify-start gap-3 overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 text-start whitespace-normal text-slate-900 shadow-[0_10px_34px_rgba(15,60,140,0.18)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:border-white hover:bg-white/95 hover:shadow-[0_24px_50px_-14px_rgba(15,60,140,0.45)] disabled:cursor-wait disabled:opacity-70"
               >
                 {/* خط رنگی بالای کارت */}
                 <span

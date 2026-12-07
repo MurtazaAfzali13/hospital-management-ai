@@ -32,7 +32,7 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { setLanguage } = useLanguage();
-  const { openBooking, openSearch } = useBooking();
+  const { openSearch } = useBooking();
   const { isLoggedIn, isLoading, dashboardHref, signOut } = useAuth();
 
   const [menu, setMenu] = useState(false);
@@ -65,6 +65,12 @@ export default function Navbar() {
   const handleSignOut = async () => {
     setMenu(false);
     await signOut();
+  };
+
+  // رزرو نوبت: لاگین‌کرده ← داشبورد مریض، لاگین‌نکرده ← صفحه ورود
+  const handleBook = () => {
+    setMenu(false);
+    router.push(isLoggedIn ? "/dashboard/patient" : "/login");
   };
 
   return (
@@ -216,8 +222,9 @@ export default function Navbar() {
           )}
 
           <Button
-            className="group relative hidden h-10 items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-5 text-xs font-semibold text-primary-foreground shadow-[0_8px_22px_-6px] shadow-primary/60 transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-6px] hover:shadow-primary/70 md:inline-flex"
-            onClick={() => openBooking()}
+            className="group relative hidden h-10 items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-primary to-primary/80 px-5 text-xs font-semibold text-primary-foreground shadow-[0_8px_22px_-6px] shadow-primary/60 transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-6px] hover:shadow-primary/70 disabled:cursor-wait disabled:opacity-70 md:inline-flex"
+            disabled={isLoading}
+            onClick={handleBook}
           >
             {/* درخشش عبوری روی دکمه */}
             <span
@@ -313,11 +320,9 @@ export default function Navbar() {
           )}
 
           <Button
-            className="mt-2 h-11 rounded-full bg-gradient-to-r from-primary to-primary/80 font-semibold text-primary-foreground shadow-[0_8px_22px_-6px] shadow-primary/60 hover:opacity-95"
-            onClick={() => {
-              setMenu(false);
-              openBooking();
-            }}
+            className="mt-2 h-11 rounded-full bg-gradient-to-r from-primary to-primary/80 font-semibold text-primary-foreground shadow-[0_8px_22px_-6px] shadow-primary/60 hover:opacity-95 disabled:cursor-wait disabled:opacity-70"
+            disabled={isLoading}
+            onClick={handleBook}
           >
             {t("book")}
           </Button>

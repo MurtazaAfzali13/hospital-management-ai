@@ -11,8 +11,9 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/routing";
 import { useLanguage } from "../layout/LanguageContext";
-import { useBooking } from "../layout/BookingContext";
+import { useAuth } from "../layout/AuthContext";
 
 const data = {
   en: {
@@ -67,11 +68,11 @@ const images = [
   "/images/homepage/health-4.webp",
 ];
 const icons = [HeartPulse, Activity, Stethoscope, ShieldCheck];
-const departments = ["specialist", "chronic", "specialist", "preventive"];
 
 export default function OutcomesSection() {
   const { language } = useLanguage();
-  const { openBooking } = useBooking();
+  const router = useRouter();
+  const { bookingHref, isLoading } = useAuth();
   const [offset, setOffset] = useState(0);
   const t = data[language];
 
@@ -185,8 +186,9 @@ export default function OutcomesSection() {
                     <button
                       type="button"
                       aria-label={`${t.book} ${t.titles[i]}`}
-                      onClick={() => openBooking(departments[i])}
-                      className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1.5 ps-4 pe-1.5 text-xs font-semibold text-white backdrop-blur-md transition-all duration-300 hover:border-primary hover:bg-primary"
+                      disabled={isLoading}
+                      onClick={() => router.push(bookingHref)}
+                      className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1.5 ps-4 pe-1.5 text-xs font-semibold text-white backdrop-blur-md transition-all duration-300 hover:border-primary hover:bg-primary disabled:cursor-wait disabled:opacity-70"
                     >
                       <span>{t.book}</span>
                       <span className="grid size-7 place-items-center rounded-full bg-white text-primary transition-transform duration-300 group-hover:rotate-12">

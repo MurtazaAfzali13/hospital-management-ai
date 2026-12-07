@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Search, FilterX, X, Stethoscope, SearchX } from 'lucide-react';
+import { Search, FilterX, X, Stethoscope, SearchX, Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -64,40 +64,74 @@ export function DoctorsFilter({ doctors }: DoctorsFilterProps) {
 
   const hasActiveFilters = Boolean(searchQuery.trim() || selectedSpecialty !== 'all');
 
+  const chipBase =
+    'cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-300';
+  const chipActive =
+    'border-transparent bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-[0_8px_18px_-6px] shadow-emerald-600/60';
+  const chipIdle =
+    'border-border/70 bg-background/70 text-muted-foreground hover:-translate-y-0.5 hover:border-emerald-500/60 hover:bg-emerald-500/10 hover:text-emerald-600';
+
   return (
     <div className="space-y-8">
+      <style>{`
+        @keyframes df-in {
+          from { opacity: 0; transform: translateY(20px) scale(0.97); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .df-card { animation: df-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        @media (prefers-reduced-motion: reduce) {
+          .df-card { animation: none; }
+        }
+      `}</style>
+
       {/* کادر اصلی نوار جستجو و فیلتر */}
-      <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+      <div className="relative isolate overflow-hidden rounded-[2rem] border border-emerald-500/20 bg-card/80 p-5 shadow-[0_24px_50px_-28px] shadow-emerald-600/40 backdrop-blur-xl sm:p-6">
+        {/* خط نور سبز بالا و هاله‌ها */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-16 end-0 -z-10 size-56 rounded-full bg-emerald-400/20 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-20 start-10 -z-10 size-56 rounded-full bg-teal-400/15 blur-3xl"
+        />
+
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {/* فیلد جستجو */}
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 ltr:left-3.5 rtl:right-3.5" />
+            <span className="pointer-events-none absolute top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-emerald-500/10 text-emerald-600 ltr:left-2 rtl:right-2">
+              <Search className="size-4" />
+            </span>
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('searchPlaceholder')}
-              className="h-11 rounded-2xl border-slate-200 bg-slate-50/70 text-sm transition-colors focus-visible:border-teal-400 focus-visible:bg-white focus-visible:ring-teal-500/20 ltr:pl-10 ltr:pr-9 rtl:pl-9 rtl:pr-10"
+              className="h-12 rounded-full border-border/70 bg-background/80 text-sm shadow-inner transition-all focus-visible:border-emerald-500 focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-emerald-500/15 ltr:pl-13 ltr:pr-10 rtl:pl-10 rtl:pr-13"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 ltr:right-2.5 rtl:left-2.5"
+                className="absolute top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-emerald-500/10 hover:text-emerald-600 ltr:right-3 rtl:left-3"
                 aria-label="Clear search"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="size-3.5" />
               </button>
             )}
           </div>
 
-          {/* دراپ‌داون تخصص‌ها (با رفع خطای TypeScript) */}
+          {/* دراپ‌داون تخصص‌ها */}
           <Select
             value={selectedSpecialty}
             onValueChange={(value) => setSelectedSpecialty(value ?? 'all')}
           >
-            <SelectTrigger className="h-11 w-full rounded-2xl border-slate-200 bg-slate-50/70 text-sm focus:border-teal-400 focus:ring-teal-500/20 sm:w-64">
+            <SelectTrigger className="h-12 w-full rounded-full border-border/70 bg-background/80 text-sm shadow-inner transition-all hover:border-emerald-500/60 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 sm:w-64">
               <div className="flex items-center gap-2 truncate">
-                <Stethoscope className="h-4 w-4 shrink-0 text-teal-600" />
+                <Stethoscope className="size-4 shrink-0 text-emerald-600" />
                 <SelectValue placeholder={t('allSpecialties')} />
               </div>
             </SelectTrigger>
@@ -116,9 +150,9 @@ export function DoctorsFilter({ doctors }: DoctorsFilterProps) {
             <Button
               variant="outline"
               onClick={handleReset}
-              className="h-11 gap-2 rounded-2xl border-slate-200 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+              className="h-12 cursor-pointer gap-2 rounded-full border-border/70 bg-background/80 px-5 text-muted-foreground transition-all hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-500/10 hover:text-rose-600"
             >
-              <FilterX className="h-4 w-4" />
+              <FilterX className="size-4" />
               <span>{t('resetFilters')}</span>
             </Button>
           )}
@@ -126,15 +160,12 @@ export function DoctorsFilter({ doctors }: DoctorsFilterProps) {
 
         {/* چیپ‌های انتخاب سریع تخصص */}
         {specialties.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border/60 pt-5">
             <button
               type="button"
               onClick={() => setSelectedSpecialty('all')}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
-                selectedSpecialty === 'all'
-                  ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
-              }`}
+              aria-pressed={selectedSpecialty === 'all'}
+              className={`${chipBase} ${selectedSpecialty === 'all' ? chipActive : chipIdle}`}
             >
               {t('allSpecialties')}
             </button>
@@ -146,16 +177,19 @@ export function DoctorsFilter({ doctors }: DoctorsFilterProps) {
                   key={spec}
                   type="button"
                   onClick={() => setSelectedSpecialty(spec)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
-                    isSelected
-                      ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
-                  }`}
+                  aria-pressed={isSelected}
+                  className={`${chipBase} ${isSelected ? chipActive : chipIdle}`}
                 >
                   {spec}
                 </button>
               );
             })}
+
+            {/* شمارندهٔ نتایج */}
+            <span className="ms-auto inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-600 ring-1 ring-emerald-500/20">
+              <Users className="size-3.5" />
+              {filteredDoctors.length.toLocaleString(isEn ? 'en-US' : 'fa-IR')}
+            </span>
           </div>
         )}
       </div>
@@ -163,19 +197,31 @@ export function DoctorsFilter({ doctors }: DoctorsFilterProps) {
       {/* گرید کارت‌های داکتران */}
       {filteredDoctors.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredDoctors.map((doctor) => (
-            <DoctorCard key={doctor.id} doctor={doctor} />
+          {filteredDoctors.map((doctor, index) => (
+            <div
+              key={doctor.id}
+              className="df-card"
+              style={{ animationDelay: `${Math.min(index, 7) * 70}ms` }}
+            >
+              <DoctorCard doctor={doctor} />
+            </div>
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white py-16 text-center shadow-xs">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
-            <SearchX className="h-7 w-7" />
+        <div className="relative isolate flex flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-dashed border-emerald-500/30 bg-card/70 py-16 text-center shadow-sm backdrop-blur">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-16 left-1/2 -z-10 size-60 -translate-x-1/2 rounded-full bg-emerald-400/20 blur-3xl"
+          />
+          <div className="mb-4 grid size-16 place-items-center rounded-3xl bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20">
+            <SearchX className="size-8" />
           </div>
-          <p className="mb-5 text-sm font-medium text-slate-600">{t('noDoctorsFound')}</p>
+          <p className="mb-6 text-sm font-semibold text-muted-foreground">
+            {t('noDoctorsFound')}
+          </p>
           <Button
             onClick={handleReset}
-            className="rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 px-6 text-white hover:from-teal-600 hover:to-emerald-600"
+            className="h-11 cursor-pointer rounded-full bg-gradient-to-r from-emerald-600 to-emerald-500 px-7 text-xs font-semibold text-white shadow-[0_12px_26px_-8px] shadow-emerald-600/60 transition-all hover:-translate-y-0.5 hover:opacity-95"
           >
             {t('resetFilters')}
           </Button>

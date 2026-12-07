@@ -12,8 +12,9 @@ import {
   Quote,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/routing";
 import { useLanguage } from "../layout/LanguageContext";
-import { useBooking } from "../layout/BookingContext";
+import { useAuth } from "../layout/AuthContext";
 
 const data = {
   en: {
@@ -68,7 +69,6 @@ const images = [
   "/images/homepage/health-7.webp",
 ];
 const icons = [HeartPulse, Activity, Stethoscope, ShieldCheck];
-const departments = ["specialist", "chronic", "specialist", "preventive"];
 
 /** «James, 62 · Cardiac care» → { person: "James, 62", category: "Cardiac care" } */
 function splitStory(text: string) {
@@ -78,7 +78,8 @@ function splitStory(text: string) {
 
 export default function PatientStories() {
   const { language } = useLanguage();
-  const { openBooking } = useBooking();
+  const router = useRouter();
+  const { isLoggedIn, isLoading } = useAuth();
   const [offset, setOffset] = useState(0);
   const t = data[language];
 
@@ -223,8 +224,11 @@ export default function PatientStories() {
                     <button
                       type="button"
                       aria-label={`${t.book} ${t.titles[i]}`}
-                      onClick={() => openBooking(departments[i])}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary/30 bg-primary/10 py-1 ps-4 pe-1 text-xs font-semibold text-primary transition-all duration-300 hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                      disabled={isLoading}
+                      onClick={() =>
+                        router.push(isLoggedIn ? "/dashboard/patient" : "/login")
+                      }
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary/30 bg-primary/10 py-1 ps-4 pe-1 text-xs font-semibold text-primary transition-all duration-300 hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:cursor-wait disabled:opacity-70"
                     >
                       <span>{t.book}</span>
                       <span className="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground transition-all duration-300 group-hover:rotate-12 group-hover:bg-background group-hover:text-primary">
