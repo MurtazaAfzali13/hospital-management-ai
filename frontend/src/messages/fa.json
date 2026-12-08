@@ -335,5 +335,177 @@
     "doctorNotes": "Doctor's notes",
     "emptyTitle": "No medical notes yet",
     "emptyDesc": "Once your doctor completes a consultation, your diagnosis and private notes will appear here."
+  },
+  "overview": {
+  "greeting": {
+    "goodMorning": "صبح بخیر",
+    "goodAfternoon": "ظهر بخیر",
+    "goodEvening": "عصر بخیر"
+  },
+  "subtitle": "خلاصه وضعیت نوبت‌ها، مریضان و درآمد شما در یک نگاه.",
+  "currency": "افغانی",
+  "viewAll": "مشاهده همه",
+  "ranges": {
+    "today": "امروز",
+    "week": "هفته‌وار",
+    "month": "ماهانه",
+    "year": "سالانه"
+  },
+  "kpi": {
+    "totalAppointments": "کل نوبت‌ها",
+    "inSelectedPeriod": "در بازه انتخاب‌شده",
+    "completedPatients": "مریضان تکمیل‌شده",
+    "visitedAndDischarged": "ویزیت و رخصت‌شده",
+    "revenue": "درآمد کل",
+    "unpaid": "پرداخت‌نشده",
+    "pendingQueue": "در صف انتظار"
+  },
+  "status": {
+    "completed": "تکمیل‌شده",
+    "in_progress": "در حال ویزیت",
+    "pending": "در انتظار",
+    "no_show": "عدم حضور",
+    "cancelled": "لغو شده"
+  },
+  "charts": {
+    "patientFlow": "روند مراجعه مریضان",
+    "patientFlowSub": "مقایسه کل نوبت‌ها با نوبت‌های تکمیل‌شده",
+    "total": "کل",
+    "completed": "تکمیل‌شده",
+    "statusOverview": "وضعیت نوبت‌ها",
+    "statusOverviewSub": "تفکیک درصدی وضعیت نوبت‌ها در این بازه",
+    "revenueOverview": "روند درآمد",
+    "revenueSub": "درآمد حاصل از پرداخت‌های تأییدشده",
+    "noData": "داده‌ای برای نمایش در این بازه وجود ندارد."
+  },
+  "upcoming": {
+    "title": "صف نوبت‌های امروز",
+    "empty": "نوبت در انتظاری برای امروز ثبت نشده است.",
+    "generalVisit": "ویزیت عمومی"
+  },
+  "recentPatients": {
+    "title": "مریضان اخیر",
+    "name": "نام مریض",
+    "reason": "علت مراجعه",
+    "status": "وضعیت",
+    "empty": "هنوز نوبتی ثبت نشده است."
+  },
+  "quickActions": {
+    "title": "دسترسی سریع",
+    "manageQueue": "مدیریت صف و نوبت‌ها",
+    "patientRecords": "پرونده و نسخه‌ها",
+    "payments": "ثبت و بررسی پرداخت‌ها",
+    "profileSettings": "تنظیمات پروفایل"
   }
+},
+"DoctorDashboard": {
+  "nav": {
+    "overview": "داشبورد و آمار",
+    "appointments": "نوبت‌ها و صف",
+    "patients": "مریضان و پرونده‌ها",
+    "earnings": "گزارش مالی",
+    "settings": "تنظیمات پروفایل",
+    "signOut": "خروج از حساب",
+    "activeStatus": "فعال"
+  },
+  "topbar": {
+    "openMenu": "باز کردن منو",
+    "toggleTheme": "تغییر حالت روشن و تاریک"
+  },
+  "overview": {
+    "greeting": {
+      "goodMorning": "صبح بخیر",
+      "goodAfternoon": "ظهر بخیر",
+      "goodEvening": "عصر بخیر"
+    },
+    "subtitle": "خلاصه وضعیت نوبت‌ها، مریضان و درآمد شما در یک نگاه.",
+    "currency": "افغانی",
+    "viewAll": "مشاهده همه",
+    "ranges": {
+      "today": "امروز",
+      "week": "هفته‌وار",
+      "month": "ماهانه",
+      "year": "سالانه"
+    },
+    "kpi": {
+      "totalAppointments": "کل نوبت‌ها",
+      "inSelectedPeriod": "در بازه انتخاب‌شده",
+      "completedPatients": "مریضان تکمیل‌شده",
+      "visitedAndDischarged": "ویزیت و رخصت‌شده",
+      "revenue": "درآمد کل",
+      "unpaid": "پرداخت‌نشده",
+      "pendingQueue": "در صف انتظار"
+    },
+    "status": {
+      "completed": "تکمیل‌شده",
+      "in_progress": "در حال ویزیت",
+      "pending": "در انتظار",
+      "no_show": "عدم حضور",
+      "cancelled": "لغو شده"
+    },
+    "charts": {
+      "patientFlow": "روند مراجعه مریضان",
+      "patientFlowSub": "مقایسه کل نوبت‌ها با نوبت‌های تکمیل‌شده",
+      "total": "کل",
+      "completed": "تکمیل‌شده",
+      "statusOverview": "وضعیت نوبت‌ها",
+      "statusOverviewSub": "تفکیک درصدی وضعیت نوبت‌ها در این بازه",
+      "revenueOverview": "روند درآمد",
+      "revenueSub": "درآمد حاصل از پرداخت‌های تأییدشده",
+      "noData": "داده‌ای برای نمایش در این بازه وجود ندارد."
+    },
+    "upcoming": {
+      "title": "صف نوبت‌های امروز",
+      "empty": "نوبت در انتظاری برای امروز ثبت نشده است.",
+      "generalVisit": "ویزیت عمومی"
+    },
+    "recentPatients": {
+      "title": "مریضان اخیر",
+      "name": "نام مریض",
+      "reason": "علت مراجعه",
+      "status": "وضعیت",
+      "empty": "هنوز نوبتی ثبت نشده است."
+    },
+    "quickActions": {
+      "title": "دسترسی سریع",
+      "manageQueue": "مدیریت صف و نوبت‌ها",
+      "patientRecords": "پرونده و نسخه‌ها",
+      "payments": "ثبت و بررسی پرداخت‌ها",
+      "profileSettings": "تنظیمات پروفایل"
+    }
+  },
+  "appointments": {
+    "title": "نوبت‌ها و صف مریضان",
+    "subtitle": "مدیریت صف امروز، تغییر وضعیت زنده ویزیت و ثبت پرداخت فیس.",
+    "searchPlaceholder": "جستجوی نام یا شماره تلفن مریض...",
+    "currency": "افغانی",
+    "queueNumber": "نوبت #{num}",
+    "years": "ساله",
+    "reason": "علت مراجعه",
+    "paid": "پرداخت‌شده",
+    "recordPayment": "ثبت پرداخت فیس",
+    "empty": "نوبتی با این فیلتر یافت نشد.",
+    "emptyHint": "فیلتر تاریخ یا وضعیت را تغییر دهید.",
+    "filters": {
+      "today": "امروز",
+      "upcoming": "آینده",
+      "past": "گذشته",
+      "all": "همه تاریخ‌ها",
+      "allStatuses": "همه وضعیت‌ها"
+    },
+    "actions": {
+      "startVisit": "شروع ویزیت",
+      "completeVisit": "تکمیل و رخصت",
+      "noShow": "عدم حضور",
+      "openRecord": "پرونده و نسخه"
+    },
+    "paymentModal": {
+      "title": "تأیید پرداخت فیس ویزیت",
+      "desc": "مبلغ پیش‌فرض از فیس ویزیت شما خوانده شده است. پس از تأیید، درآمد شما فوراً به‌روزرسانی می‌شود.",
+      "amountLabel": "مبلغ پرداختی",
+      "cancel": "انصراف",
+      "confirm": "تأیید و ثبت پرداخت"
+    }
+  }
+}
 }

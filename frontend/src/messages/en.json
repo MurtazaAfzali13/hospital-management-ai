@@ -353,5 +353,177 @@
     "doctorNotes": "توصیه و یادداشت داکتر",
     "emptyTitle": "هنوز یادداشت طبی ثبت نشده است",
     "emptyDesc": "پس از تکمیل ویزیت توسط داکتر، تشخیص و توصیه‌های طبی شما در این بخش نمایش داده می‌شود."
+  },
+  "overview": {
+  "greeting": {
+    "goodMorning": "Good Morning",
+    "goodAfternoon": "Good Afternoon",
+    "goodEvening": "Good Evening"
+  },
+  "subtitle": "Here's what's happening with your patients and schedule.",
+  "currency": "AFN",
+  "viewAll": "View All",
+  "ranges": {
+    "today": "Today",
+    "week": "7 Days",
+    "month": "Monthly",
+    "year": "Yearly"
+  },
+  "kpi": {
+    "totalAppointments": "Total Appointments",
+    "inSelectedPeriod": "In selected period",
+    "completedPatients": "Completed Patients",
+    "visitedAndDischarged": "Visited & discharged",
+    "revenue": "Total Revenue",
+    "unpaid": "Unpaid",
+    "pendingQueue": "In Queue"
+  },
+  "status": {
+    "completed": "Completed",
+    "in_progress": "In Progress",
+    "pending": "Pending",
+    "no_show": "No Show",
+    "cancelled": "Cancelled"
+  },
+  "charts": {
+    "patientFlow": "Patient Flow",
+    "patientFlowSub": "Total appointments vs completed visits",
+    "total": "Total",
+    "completed": "Completed",
+    "statusOverview": "Appointment Status",
+    "statusOverviewSub": "Breakdown of appointments in this period",
+    "revenueOverview": "Revenue Overview",
+    "revenueSub": "Paid consultation fees over time",
+    "noData": "No data available for this period."
+  },
+  "upcoming": {
+    "title": "Today's Queue",
+    "empty": "No pending appointments for today.",
+    "generalVisit": "General Visit"
+  },
+  "recentPatients": {
+    "title": "Recent Patients",
+    "name": "Patient",
+    "reason": "Reason",
+    "status": "Status",
+    "empty": "No recent appointments yet."
+  },
+  "quickActions": {
+    "title": "Quick Actions",
+    "manageQueue": "Manage Queue",
+    "patientRecords": "Patient Records",
+    "payments": "Payments & Billing",
+    "profileSettings": "Profile Settings"
   }
+},
+"DoctorDashboard": {
+  "nav": {
+    "overview": "Dashboard & Stats",
+    "appointments": "Appointments & Queue",
+    "patients": "Patients & Records",
+    "earnings": "Earnings & Payments",
+    "settings": "Profile Settings",
+    "signOut": "Sign Out",
+    "activeStatus": "Active"
+  },
+  "topbar": {
+    "openMenu": "Open menu",
+    "toggleTheme": "Toggle light and dark mode"
+  },
+  "overview": {
+    "greeting": {
+      "goodMorning": "Good Morning",
+      "goodAfternoon": "Good Afternoon",
+      "goodEvening": "Good Evening"
+    },
+    "subtitle": "Here's what's happening with your patients and schedule.",
+    "currency": "AFN",
+    "viewAll": "View All",
+    "ranges": {
+      "today": "Today",
+      "week": "7 Days",
+      "month": "Monthly",
+      "year": "Yearly"
+    },
+    "kpi": {
+      "totalAppointments": "Total Appointments",
+      "inSelectedPeriod": "In selected period",
+      "completedPatients": "Completed Patients",
+      "visitedAndDischarged": "Visited & discharged",
+      "revenue": "Total Revenue",
+      "unpaid": "Unpaid",
+      "pendingQueue": "In Queue"
+    },
+    "status": {
+      "completed": "Completed",
+      "in_progress": "In Progress",
+      "pending": "Pending",
+      "no_show": "No Show",
+      "cancelled": "Cancelled"
+    },
+    "charts": {
+      "patientFlow": "Patient Flow",
+      "patientFlowSub": "Total appointments vs completed visits",
+      "total": "Total",
+      "completed": "Completed",
+      "statusOverview": "Appointment Status",
+      "statusOverviewSub": "Breakdown of appointments in this period",
+      "revenueOverview": "Revenue Overview",
+      "revenueSub": "Paid consultation fees over time",
+      "noData": "No data available for this period."
+    },
+    "upcoming": {
+      "title": "Today's Queue",
+      "empty": "No pending appointments for today.",
+      "generalVisit": "General Visit"
+    },
+    "recentPatients": {
+      "title": "Recent Patients",
+      "name": "Patient",
+      "reason": "Reason",
+      "status": "Status",
+      "empty": "No recent appointments yet."
+    },
+    "quickActions": {
+      "title": "Quick Actions",
+      "manageQueue": "Manage Queue",
+      "patientRecords": "Patient Records",
+      "payments": "Payments & Billing",
+      "profileSettings": "Profile Settings"
+    }
+  },
+  "appointments": {
+    "title": "Appointments & Queue",
+    "subtitle": "Manage today's queue, update live visit status, and record consultation payments.",
+    "searchPlaceholder": "Search patient name or phone...",
+    "currency": "AFN",
+    "queueNumber": "Queue #{num}",
+    "years": "yrs",
+    "reason": "Reason",
+    "paid": "Paid",
+    "recordPayment": "Record Payment",
+    "empty": "No appointments found for this filter.",
+    "emptyHint": "Try changing the date or status filter.",
+    "filters": {
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "all": "All Dates",
+      "allStatuses": "All Statuses"
+    },
+    "actions": {
+      "startVisit": "Start Visit",
+      "completeVisit": "Complete Visit",
+      "noShow": "No Show",
+      "openRecord": "Record & Rx"
+    },
+    "paymentModal": {
+      "title": "Confirm Consultation Payment",
+      "desc": "The default amount is loaded from your consultation fee. Confirming will immediately update your revenue analytics.",
+      "amountLabel": "Amount Paid",
+      "cancel": "Cancel",
+      "confirm": "Confirm Payment"
+    }
+  }
+}
 }
