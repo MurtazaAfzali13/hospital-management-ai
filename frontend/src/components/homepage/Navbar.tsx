@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   ChevronRight,
   LayoutDashboard,
+  Stethoscope,
   LogOut,
 } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
@@ -30,11 +31,14 @@ export default function Navbar() {
   const pathname = usePathname();
   const { setLanguage } = useLanguage();
   const { openSearch } = useBooking();
-  const { isLoggedIn, isLoading, dashboardHref, bookingHref, signOut } =
+  const { isLoggedIn, isLoading, profile, dashboardHref, bookingHref, signOut } =
     useAuth();
 
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const isDoctor = profile?.role === "doctor";
+  const dashboardLabel = isDoctor ? t("doctorDashboard") : t("dashboard");
+  const DashboardIcon = isDoctor ? Stethoscope : LayoutDashboard;
 
   // سایه و کوچک‌شدن هدر هنگام اسکرول
   useEffect(() => {
@@ -132,22 +136,33 @@ export default function Navbar() {
             );
           })}
 
-          {isLoggedIn && (
-            <>
-              <span aria-hidden className="mx-1 h-5 w-px bg-border" />
-              <Link
-                href={dashboardHref}
-                aria-current={isDashboardActive ? "page" : undefined}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-300 ${
-                  isDashboardActive
-                    ? "bg-primary text-primary-foreground shadow-[0_6px_18px_-6px] shadow-primary/70"
-                    : "bg-primary/10 text-primary hover:bg-primary/20"
-                }`}
-              >
-                <LayoutDashboard className="size-3.5" />
-                <span>{t("dashboard")}</span>
-              </Link>
-            </>
+          {isLoading ? (
+            <span
+              aria-hidden
+              className="ms-2 h-8 w-28 animate-pulse rounded-full bg-secondary/80"
+            />
+          ) : (
+            isLoggedIn && (
+              <>
+                <span aria-hidden className="mx-1 h-5 w-px bg-border" />
+                <Link
+                  href={dashboardHref}
+                  aria-current={isDashboardActive ? "page" : undefined}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-300 ${
+                    isDoctor
+                      ? isDashboardActive
+                        ? "bg-teal-600 text-white shadow-[0_6px_18px_-6px] shadow-teal-600/50"
+                        : "border border-teal-500/30 bg-teal-500/10 text-teal-700 hover:bg-teal-500/20 dark:text-teal-300"
+                      : isDashboardActive
+                        ? "bg-primary text-primary-foreground shadow-[0_6px_18px_-6px] shadow-primary/70"
+                        : "bg-primary/10 text-primary hover:bg-primary/20"
+                  }`}
+                >
+                  <DashboardIcon className="size-3.5" />
+                  <span>{dashboardLabel}</span>
+                </Link>
+              </>
+            )
           )}
         </nav>
 
@@ -276,20 +291,29 @@ export default function Navbar() {
             );
           })}
 
-          {isLoggedIn ? (
+          {isLoading ? (
+            <div
+              aria-hidden
+              className="h-11 animate-pulse rounded-xl bg-secondary/80"
+            />
+          ) : isLoggedIn ? (
             <>
               <Link
                 href={dashboardHref}
                 onClick={() => setMenu(false)}
                 aria-current={isDashboardActive ? "page" : undefined}
                 className={`flex items-center gap-2 rounded-xl border-s-4 px-4 py-3 text-sm font-semibold transition-all ${
-                  isDashboardActive
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-transparent text-primary hover:bg-primary/5"
+                  isDoctor
+                    ? isDashboardActive
+                      ? "border-teal-600 bg-teal-500/10 text-teal-700 dark:text-teal-300"
+                      : "border-transparent text-teal-700 hover:bg-teal-500/10 dark:text-teal-300"
+                    : isDashboardActive
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-transparent text-primary hover:bg-primary/5"
                 }`}
               >
-                <LayoutDashboard className="size-4" />
-                <span>{t("dashboard")}</span>
+                <DashboardIcon className="size-4" />
+                <span>{dashboardLabel}</span>
               </Link>
               <button
                 type="button"
@@ -301,20 +325,18 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            !isLoading && (
-              <Link
-                href="/login"
-                onClick={() => setMenu(false)}
-                aria-current={isActive("/login") ? "page" : undefined}
-                className={`rounded-xl border-s-4 px-4 py-3 text-sm font-semibold transition-all ${
-                  isActive("/login")
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-transparent hover:bg-secondary"
-                }`}
-              >
-                {t("signin")}
-              </Link>
-            )
+            <Link
+              href="/login"
+              onClick={() => setMenu(false)}
+              aria-current={isActive("/login") ? "page" : undefined}
+              className={`rounded-xl border-s-4 px-4 py-3 text-sm font-semibold transition-all ${
+                isActive("/login")
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-transparent hover:bg-secondary"
+              }`}
+            >
+              {t("signin")}
+            </Link>
           )}
 
           <Button

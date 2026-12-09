@@ -22,6 +22,7 @@
     "search": "Search",
     "menu": "Menu",
     "dashboard": "My Dashboard",
+    "doctorDashboard": "Doctor Dashboard",
     "signout": "Sign Out"
   },
   "Auth": {
@@ -428,7 +429,15 @@
   },
   "topbar": {
     "openMenu": "Open menu",
-    "toggleTheme": "Toggle light and dark mode"
+    "closeMenu": "Close menu",
+    "toggleTheme": "Toggle light and dark mode",
+    "backToSite": "Main Site"
+  },
+  "realtime": {
+    "live": "Live",
+    "newAppointmentTitle": "New appointment booked",
+    "newAppointmentDesc": "A patient just booked a visit. Your queue has been updated.",
+    "dismiss": "Dismiss"
   },
   "overview": {
     "greeting": {
@@ -523,6 +532,133 @@
       "amountLabel": "Amount Paid",
       "cancel": "Cancel",
       "confirm": "Confirm Payment"
+    }
+  },
+  "patients": {
+    "title": "Patients & Records",
+    "subtitle": "All patients who have booked appointments with you.",
+    "searchPlaceholder": "Search by name or phone...",
+    "totalCount": "{count} patients",
+    "empty": "No patients found yet.",
+    "emptyHint": "Patients appear here after they book an appointment with you.",
+    "years": "yrs",
+    "lastVisit": "Last visit",
+    "totalVisits": "Total visits",
+    "openFile": "Open Medical File",
+    "gender": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other"
+    }
+  },
+  "patientRecord": {
+    "backToList": "Back to patients",
+    "linkedAppointment": "Linked to current appointment",
+    "years": "yrs",
+    "gender": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other"
+    },
+    "form": {
+      "title": "New Visit Record",
+      "subtitle": "Document diagnosis and build a structured prescription.",
+      "symptoms": "Symptoms",
+      "symptomsPlaceholder": "Patient-reported symptoms...",
+      "diagnosis": "Diagnosis",
+      "diagnosisPlaceholder": "Primary diagnosis (required)",
+      "notes": "Clinical notes",
+      "notesPlaceholder": "Additional observations or follow-up plan...",
+      "medications": "Prescription medications",
+      "addMedication": "Add medication",
+      "removeMedication": "Remove medication",
+      "medicationN": "Medication #{num}",
+      "medName": "Medication name",
+      "medNamePlaceholder": "e.g. Amoxicillin",
+      "dosage": "Dosage",
+      "dosagePlaceholder": "e.g. 500mg",
+      "frequency": "Frequency",
+      "frequencyPlaceholder": "e.g. 3 times daily",
+      "duration": "Duration",
+      "durationPlaceholder": "e.g. 7 days",
+      "instructions": "Instructions",
+      "instructionsPlaceholder": "e.g. After meals",
+      "submit": "Save Record & Prescription",
+      "success": "Medical record saved successfully."
+    },
+    "history": {
+      "title": "Visit History",
+      "count": "{count} records",
+      "empty": "No previous medical records.",
+      "emptyHint": "New visits you document will appear here chronologically.",
+      "symptoms": "Symptoms",
+      "notes": "Notes",
+      "prescription": "Prescription"
+    },
+    "errors": {
+      "diagnosisRequired": "Diagnosis is required.",
+      "unauthorized": "You are not authorized to save this record.",
+      "saveFailed": "Could not save the medical record. Please try again.",
+      "prescriptionFailed": "Record saved but prescription failed. Please retry."
+    }
+  },
+  "earnings": {
+    "title": "Earnings & Payments",
+    "subtitle": "Track consultation fees, unpaid visits, and mark payments as received.",
+    "currency": "AFN",
+    "searchPlaceholder": "Search patient name or phone...",
+    "empty": "No transactions match this filter.",
+    "markPaid": "Mark as Paid",
+    "paidBadge": "Paid",
+    "kpi": {
+      "totalPaid": "Total Paid",
+      "unpaid": "Pending / Unpaid",
+      "today": "Today's Earnings"
+    },
+    "filters": {
+      "all": "All",
+      "paid": "Paid",
+      "unpaid": "Unpaid"
+    },
+    "status": {
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "refunded": "Refunded"
+    },
+    "table": {
+      "patient": "Patient",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions"
+    }
+  },
+  "settings": {
+    "title": "Profile Settings",
+    "subtitle": "Update your consultation fee, specialty, bio, and availability.",
+    "readOnlyProfile": "Doctor profile",
+    "form": {
+      "title": "Practice details",
+      "subtitle": "These details appear on your public doctor profile.",
+      "fee": "Consultation fee (AFN)",
+      "feeHint": "Used as the default amount when recording payments.",
+      "activeStatus": "Availability",
+      "active": "Accepting appointments",
+      "inactive": "Not accepting appointments",
+      "specialty": "Specialty (Dari/Persian)",
+      "specialtyEn": "Specialty (English)",
+      "bio": "Bio (Dari/Persian)",
+      "bioPlaceholder": "Write a short professional bio for patients...",
+      "bioEn": "Bio (English)",
+      "bioEnPlaceholder": "English version of your professional bio...",
+      "save": "Save changes",
+      "success": "Settings updated successfully."
+    },
+    "errors": {
+      "invalidFee": "Please enter a valid consultation fee.",
+      "specialtyRequired": "Specialty is required.",
+      "unauthorized": "You are not authorized to update settings.",
+      "saveFailed": "Could not save settings. Please try again."
     }
   }
 }

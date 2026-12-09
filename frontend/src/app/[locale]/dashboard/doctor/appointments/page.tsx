@@ -72,6 +72,7 @@ export default async function DoctorAppointmentsPage({
 
   return (
     <DoctorAppointmentsClient
+      doctorId={user.id}
       initialAppointments={formatted}
       defaultFee={Number(doctorRes.data?.consultation_fee ?? 0)}
     />

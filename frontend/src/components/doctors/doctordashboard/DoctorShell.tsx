@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { DoctorSidebar, type DoctorSidebarProfile } from "./DoctorSidebar";
 import { DoctorTopbar } from "./DoctorTopbar";
 import { X } from "lucide-react";
@@ -11,6 +12,7 @@ interface DoctorShellProps {
 }
 
 export function DoctorShell({ doctor, children }: DoctorShellProps) {
+  const t = useTranslations("DoctorDashboard.topbar");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -34,7 +36,7 @@ export function DoctorShell({ doctor, children }: DoctorShellProps) {
               type="button"
               onClick={() => setMobileMenuOpen(false)}
               className="absolute top-3 end-3 z-20 rounded-full bg-white/10 p-1.5 text-white hover:bg-white/20"
-              aria-label="Close menu"
+              aria-label={t("closeMenu")}
             >
               <X className="h-4 w-4" />
             </button>

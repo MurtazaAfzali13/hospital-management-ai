@@ -105,9 +105,10 @@ export function DoctorSidebar({ doctor, onNavigate }: DoctorSidebarProps) {
       <nav className="mt-2 flex-1 space-y-1.5 ps-4">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = item.exact
-            ? pathname === item.href
-            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const isActive =
+            "exact" in item && item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           return (
             <div key={item.key} className="relative">

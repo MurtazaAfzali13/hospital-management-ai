@@ -99,6 +99,7 @@ export default async function DoctorDashboardPage({
 
   return (
     <DoctorOverviewClient
+      doctorId={user.id}
       doctorName={doctorName}
       initialAnalytics={initialAnalytics}
       todayAppointments={

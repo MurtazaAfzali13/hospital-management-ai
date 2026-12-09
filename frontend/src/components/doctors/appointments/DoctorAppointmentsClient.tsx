@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useMemo, useState, useTransition } from "react";
+import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
+import { motion, AnimatePresence } from "framer-motion";
+import { Link, useRouter } from "@/i18n/routing";
+import { useAuth } from "@/components/layout/AuthContext";
+import { createClient } from "@/lib/supabase/client";
 import {
   updateAppointmentStatus,
   recordAppointmentPayment,
@@ -20,6 +23,8 @@ import {
   User,
   Loader2,
   Check,
+  Radio,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -48,6 +53,7 @@ export interface DoctorAppointmentRow {
 }
 
 interface DoctorAppointmentsClientProps {
+  doctorId: string;
   initialAppointments: DoctorAppointmentRow[];
   defaultFee: number;
 }
@@ -55,14 +61,31 @@ interface DoctorAppointmentsClientProps {
 type DateFilter = "today" | "upcoming" | "past" | "all";
 type StatusFilter = "all" | "pending" | "in_progress" | "completed" | "no_show";
 
+function mapAppointmentRow(row: any): DoctorAppointmentRow {
+  return {
+    id: row.id,
+    patient_id: row.patient_id,
+    appointment_time: row.appointment_time,
+    status: row.status,
+    reason: row.reason,
+    patient: Array.isArray(row.patient) ? row.patient[0] ?? null : row.patient,
+    payment: Array.isArray(row.payment) ? row.payment[0] ?? null : row.payment,
+  };
+}
+
 export function DoctorAppointmentsClient({
+  doctorId,
   initialAppointments,
   defaultFee,
 }: DoctorAppointmentsClientProps) {
   const t = useTranslations("DoctorDashboard.appointments");
   const tStatus = useTranslations("DoctorDashboard.overview.status");
+  const tLive = useTranslations("DoctorDashboard.realtime");
   const locale = useLocale();
   const isRtl = locale === "fa";
+  const router = useRouter();
+  const { user } = useAuth();
+  const resolvedDoctorId = doctorId || user?.id || "";
 
   const [appointments, setAppointments] =
     useState<DoctorAppointmentRow[]>(initialAppointments);
@@ -71,10 +94,129 @@ export function DoctorAppointmentsClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [isLive, setIsLive] = useState(false);
+  const [toastVisible, setToastVisible] = useState(false);
 
   // استیت برای مودال ثبت پرداخت
   const [payingAppt, setPayingAppt] = useState<DoctorAppointmentRow | null>(null);
   const [feeInput, setFeeInput] = useState<string>(String(defaultFee));
+
+  useEffect(() => {
+    setAppointments(initialAppointments);
+  }, [initialAppointments]);
+
+  const fetchAppointmentRow = useCallback(
+    async (appointmentId: string): Promise<DoctorAppointmentRow | null> => {
+      if (!resolvedDoctorId) return null;
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("appointments")
+        .select(
+          `
+          id,
+          patient_id,
+          appointment_time,
+          status,
+          reason,
+          patient:profiles!appointments_patient_id_fkey (
+            id,
+            full_name,
+            full_name_en,
+            phone,
+            age,
+            gender,
+            avatar_url
+          ),
+          payment:payments (
+            id,
+            amount,
+            status,
+            paid_at
+          )
+        `
+        )
+        .eq("id", appointmentId)
+        .eq("doctor_id", resolvedDoctorId)
+        .maybeSingle();
+
+      if (error || !data) return null;
+      return mapAppointmentRow(data);
+    },
+    [resolvedDoctorId]
+  );
+
+  useEffect(() => {
+    if (!resolvedDoctorId) return;
+
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`doctor-appointments:${resolvedDoctorId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "appointments",
+          filter: `doctor_id=eq.${resolvedDoctorId}`,
+        },
+        async (payload) => {
+          if (payload.eventType === "DELETE") {
+            const deletedId = (payload.old as { id?: string } | null)?.id;
+            if (deletedId) {
+              setAppointments((prev) =>
+                prev.filter((item) => item.id !== deletedId)
+              );
+            }
+            router.refresh();
+            return;
+          }
+
+          const nextId = (payload.new as { id?: string } | null)?.id;
+          if (!nextId) {
+            router.refresh();
+            return;
+          }
+
+          const row = await fetchAppointmentRow(nextId);
+          if (!row) {
+            router.refresh();
+            return;
+          }
+
+          setAppointments((prev) => {
+            const exists = prev.some((item) => item.id === row.id);
+            if (!exists) {
+              return [...prev, row].sort(
+                (a, b) =>
+                  new Date(a.appointment_time).getTime() -
+                  new Date(b.appointment_time).getTime()
+              );
+            }
+            return prev.map((item) => (item.id === row.id ? row : item));
+          });
+
+          if (payload.eventType === "INSERT") {
+            setToastVisible(true);
+          }
+
+          router.refresh();
+        }
+      )
+      .subscribe((status) => {
+        setIsLive(status === "SUBSCRIBED");
+      });
+
+    return () => {
+      setIsLive(false);
+      void supabase.removeChannel(channel);
+    };
+  }, [resolvedDoctorId, fetchAppointmentRow, router]);
+
+  useEffect(() => {
+    if (!toastVisible) return;
+    const timer = window.setTimeout(() => setToastVisible(false), 4500);
+    return () => window.clearTimeout(timer);
+  }, [toastVisible]);
 
   const handleStatusChange = (id: string, nextStatus: DoctorAllowedStatus) => {
     setBusyId(id);
@@ -200,10 +342,58 @@ export function DoctorAppointmentsClient({
   ];
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+      className="space-y-6"
+    >
+      <AnimatePresence>
+        {toastVisible && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="fixed top-20 end-4 z-50 flex max-w-sm items-start gap-3 rounded-2xl border border-teal-500/30 bg-card px-4 py-3 shadow-lg"
+            role="status"
+          >
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400">
+              <Radio className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-foreground">
+                {tLive("newAppointmentTitle")}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {tLive("newAppointmentDesc")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastVisible(false)}
+              className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              aria-label={tLive("dismiss")}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* هدر صفحه */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
+          <div className="mb-1.5 flex flex-wrap items-center gap-2">
+            {isLive && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                {tLive("live")}
+              </span>
+            )}
+          </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             {t("title")}
           </h1>
@@ -231,13 +421,20 @@ export function DoctorAppointmentsClient({
               type="button"
               onClick={() => setDateFilter(tab.key)}
               className={cn(
-                "rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all",
+                "relative rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors",
                 dateFilter === tab.key
-                  ? "bg-teal-600 text-white shadow-xs"
+                  ? "text-white"
                   : "bg-muted/60 text-muted-foreground hover:text-foreground"
               )}
             >
-              {tab.label}
+              {dateFilter === tab.key && (
+                <motion.span
+                  layoutId="appt-date-pill"
+                  className="absolute inset-0 rounded-xl bg-teal-600 shadow-xs"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10">{tab.label}</span>
             </button>
           ))}
         </div>
@@ -270,6 +467,7 @@ export function DoctorAppointmentsClient({
         </div>
       ) : (
         <div className="space-y-3">
+          <AnimatePresence mode="popLayout">
           {filteredAppointments.map((appt, index) => {
             const pName =
               !isRtl && appt.patient?.full_name_en
@@ -279,10 +477,15 @@ export function DoctorAppointmentsClient({
             const isRowBusy = isPending && busyId === appt.id;
 
             return (
-              <div
+              <motion.div
                 key={appt.id}
+                layout
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.24) }}
                 className={cn(
-                  "flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-xs transition-all lg:flex-row lg:items-center lg:justify-between",
+                  "flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-xs transition-all hover:-translate-y-0.5 lg:flex-row lg:items-center lg:justify-between",
                   appt.status === "in_progress"
                     ? "border-sky-400/80 ring-1 ring-sky-400/30"
                     : "border-border/70"
@@ -431,58 +634,71 @@ export function DoctorAppointmentsClient({
                     {t("actions.openRecord")}
                   </Link>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
+          </AnimatePresence>
         </div>
       )}
 
       {/* مودال ساده و سریع ثبت پرداخت فیس ویزیت */}
-      {payingAppt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-foreground">
-              {t("paymentModal.title")}
-            </h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("paymentModal.desc")}
-            </p>
+      <AnimatePresence>
+        {payingAppt && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl"
+            >
+              <h3 className="text-lg font-bold text-foreground">
+                {t("paymentModal.title")}
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("paymentModal.desc")}
+              </p>
 
-            <div className="mt-4 space-y-2">
-              <label className="text-xs font-medium text-foreground">
-                {t("paymentModal.amountLabel")} ({t("currency")})
-              </label>
-              <input
-                type="number"
-                min={0}
-                value={feeInput}
-                onChange={(e) => setFeeInput(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
-              />
-            </div>
+              <div className="mt-4 space-y-2">
+                <label className="text-xs font-medium text-foreground">
+                  {t("paymentModal.amountLabel")} ({t("currency")})
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={feeInput}
+                  onChange={(e) => setFeeInput(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                />
+              </div>
 
-            <div className="mt-6 flex items-center justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPayingAppt(null)}
-                className="rounded-xl"
-              >
-                {t("paymentModal.cancel")}
-              </Button>
-              <Button
-                size="sm"
-                disabled={isPending}
-                onClick={handleConfirmPayment}
-                className="gap-1.5 rounded-xl bg-teal-600 text-white hover:bg-teal-700"
-              >
-                {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {t("paymentModal.confirm")}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+              <div className="mt-6 flex items-center justify-end gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPayingAppt(null)}
+                  className="rounded-xl"
+                >
+                  {t("paymentModal.cancel")}
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={isPending}
+                  onClick={handleConfirmPayment}
+                  className="gap-1.5 rounded-xl bg-teal-600 text-white hover:bg-teal-700"
+                >
+                  {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {t("paymentModal.confirm")}
+                </Button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }
