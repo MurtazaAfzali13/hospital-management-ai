@@ -8,10 +8,11 @@ import { X } from "lucide-react";
 
 interface DoctorShellProps {
   doctor: DoctorSidebarProfile;
+  serverNow: string;
   children: React.ReactNode;
 }
 
-export function DoctorShell({ doctor, children }: DoctorShellProps) {
+export function DoctorShell({ doctor, serverNow, children }: DoctorShellProps) {
   const t = useTranslations("DoctorDashboard.topbar");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -27,10 +28,7 @@ export function DoctorShell({ doctor, children }: DoctorShellProps) {
       {/* سایدبار موبایل (Drawer) */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-            onClick={() => setMobileMenuOpen(false)}
-          />
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
           <div className="relative z-10 flex h-full w-64 flex-col shadow-2xl">
             <button
               type="button"
@@ -40,17 +38,14 @@ export function DoctorShell({ doctor, children }: DoctorShellProps) {
             >
               <X className="h-4 w-4" />
             </button>
-            <DoctorSidebar
-              doctor={doctor}
-              onNavigate={() => setMobileMenuOpen(false)}
-            />
+            <DoctorSidebar doctor={doctor} onNavigate={() => setMobileMenuOpen(false)} />
           </div>
         </div>
       )}
 
       {/* بدنه اصلی داشبورد */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <DoctorTopbar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
+        <DoctorTopbar onOpenMobileMenu={() => setMobileMenuOpen(true)} serverNow={serverNow} />
         <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
       </div>
     </div>

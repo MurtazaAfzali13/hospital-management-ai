@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   BadgeCheck,
   Stethoscope,
+  Check,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -66,13 +68,26 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
     setError(null);
     setSuccess(false);
 
+    const feeTrimmed = consultationFee.trim();
+    const parsedFee = feeTrimmed === "" ? Number.NaN : Number(feeTrimmed);
+
+    if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+      setError(t("errors.invalidFee"));
+      return;
+    }
+
+    if (!specialty.trim()) {
+      setError(t("errors.specialtyRequired"));
+      return;
+    }
+
     startTransition(async () => {
       const res = await updateDoctorSettings({
-        consultation_fee: Number(consultationFee),
-        specialty,
-        specialty_en: specialtyEn || null,
-        bio: bio || null,
-        bio_en: bioEn || null,
+        consultation_fee: parsedFee,
+        specialty: specialty.trim(),
+        specialty_en: specialtyEn.trim() || null,
+        bio: bio.trim() || null,
+        bio_en: bioEn.trim() || null,
         is_active: isActive,
       });
 
@@ -140,6 +155,7 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
 
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="space-y-5 rounded-2xl border border-border/70 bg-card p-5 shadow-xs sm:p-6"
       >
         <div className="flex items-center gap-2">
@@ -163,7 +179,10 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
               min={0}
               step="1"
               value={consultationFee}
-              onChange={(e) => setConsultationFee(e.target.value)}
+              onChange={(e) => {
+                setConsultationFee(e.target.value);
+                if (error) setError(null);
+              }}
               className="rounded-xl"
               required
             />
@@ -178,27 +197,58 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
               type="button"
               role="switch"
               aria-checked={isActive}
-              onClick={() => setIsActive((v) => !v)}
+              onClick={() => {
+                setIsActive((v) => !v);
+                if (success) setSuccess(false);
+              }}
               className={cn(
-                "flex h-10 w-full items-center justify-between rounded-xl border px-3 text-sm font-medium transition-colors",
+                "group relative flex h-10 w-full cursor-pointer items-center justify-between overflow-hidden rounded-xl border px-3.5 text-sm font-medium transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-teal-500/30",
                 isActive
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  : "border-border/70 bg-muted/40 text-muted-foreground"
+                  ? "border-emerald-500/40 bg-gradient-to-r from-emerald-500/12 via-emerald-500/6 to-transparent text-emerald-900 shadow-2xs hover:border-emerald-500/60 dark:border-emerald-500/30 dark:from-emerald-500/15 dark:via-emerald-500/8 dark:to-transparent dark:text-emerald-200"
+                  : "border-border/70 bg-muted/35 text-muted-foreground hover:border-border hover:bg-muted/55"
               )}
             >
-              <span>{isActive ? t("form.active") : t("form.inactive")}</span>
+              <span className="flex items-center gap-2.5 truncate">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  {isActive && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  )}
+                  <span
+                    className={cn(
+                      "relative inline-flex h-2.5 w-2.5 rounded-full transition-colors",
+                      isActive
+                        ? "bg-emerald-500"
+                        : "bg-muted-foreground/45"
+                    )}
+                  />
+                </span>
+                <span className="truncate font-semibold">
+                  {isActive ? t("form.active") : t("form.inactive")}
+                </span>
+              </span>
+
               <span
                 className={cn(
-                  "relative h-6 w-11 rounded-full transition-colors",
-                  isActive ? "bg-emerald-500" : "bg-muted-foreground/40"
+                  "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200",
+                  isActive
+                    ? "bg-emerald-500 shadow-inner"
+                    : "bg-muted-foreground/30 dark:bg-muted-foreground/25"
                 )}
               >
                 <span
                   className={cn(
-                    "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-transform duration-200",
-                    isActive ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0.5 rtl:-translate-x-0.5"
+                    "pointer-events-none absolute top-0.5 start-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-200 ease-out",
+                    isActive
+                      ? "translate-x-5 rtl:-translate-x-5"
+                      : "translate-x-0"
                   )}
-                />
+                >
+                  {isActive ? (
+                    <Check className="h-3 w-3 stroke-[2.75] text-emerald-600" />
+                  ) : (
+                    <X className="h-3 w-3 stroke-[2.5] text-muted-foreground/70" />
+                  )}
+                </span>
               </span>
             </button>
           </div>
@@ -208,7 +258,10 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
             <Input
               id="specialty"
               value={specialty}
-              onChange={(e) => setSpecialty(e.target.value)}
+              onChange={(e) => {
+                setSpecialty(e.target.value);
+                if (error) setError(null);
+              }}
               className="rounded-xl"
               required
             />
@@ -252,7 +305,10 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
         </div>
 
         {error && (
-          <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+          <p
+            role="alert"
+            className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+          >
             {error}
           </p>
         )}

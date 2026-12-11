@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
-import { useRouter } from "@/i18n/routing";
 import { useAuth } from "@/components/layout/AuthContext";
 import { createClient } from "@/lib/supabase/client";
 import { CalendarDays, Loader2, Radio, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatClinicDate, greetingKeyFor } from "@/lib/doctor/clinic-time";
+import { fetchOverviewData } from "@/lib/doctor/overview-data";
+import { createOverviewController, type OverviewController } from "@/lib/doctor/overview-controller";
+import { useClinicNow } from "@/components/doctors/common/useClinicNow";
 import { DoctorKpiCards } from "./DoctorKpiCards";
 import { PatientFlowChart } from "./PatientFlowChart";
 import { AppointmentStatusDonut } from "./AppointmentStatusDonut";
@@ -15,11 +18,7 @@ import { RevenueAreaChart } from "./RevenueAreaChart";
 import { TodayQueueWidget } from "./TodayQueueWidget";
 import { RecentPatientsTable } from "./RecentPatientsTable";
 import { QuickActionsWidget } from "./QuickActionsWidget";
-import type {
-  AnalyticsRange,
-  DoctorAnalyticsData,
-  DashboardAppointmentItem,
-} from "./types";
+import type { AnalyticsRange, DoctorAnalyticsData, DashboardAppointmentItem } from "./types";
 
 interface DoctorOverviewClientProps {
   doctorId: string;
@@ -27,13 +26,9 @@ interface DoctorOverviewClientProps {
   initialAnalytics: DoctorAnalyticsData;
   todayAppointments: DashboardAppointmentItem[];
   recentAppointments: DashboardAppointmentItem[];
-}
-
-function normalizePatient(
-  patient: DashboardAppointmentItem["patient"] | DashboardAppointmentItem["patient"][] | null
-): DashboardAppointmentItem["patient"] {
-  if (!patient) return null;
-  return Array.isArray(patient) ? patient[0] ?? null : patient;
+  /** server timestamp: first client render uses it, so SSR and hydration produce identical text */
+  serverNow: string;
+  initialLoadFailed?: boolean;
 }
 
 export function DoctorOverviewClient({
@@ -42,154 +37,70 @@ export function DoctorOverviewClient({
   initialAnalytics,
   todayAppointments: initialToday,
   recentAppointments: initialRecent,
+  serverNow,
+  initialLoadFailed = false,
 }: DoctorOverviewClientProps) {
   const t = useTranslations("DoctorDashboard.overview");
   const tLive = useTranslations("DoctorDashboard.realtime");
   const locale = useLocale();
-  const router = useRouter();
   const { user } = useAuth();
   const resolvedDoctorId = doctorId || user?.id || "";
+  const supabase = useMemo(() => createClient(), []);
+  const now = useClinicNow(serverNow);
 
+  // The props are the INITIAL snapshot only. After mount the controller owns the data:
+  // no prop->state sync effects and no router.refresh() (they used to reset the selected range to "month").
   const [range, setRange] = useState<AnalyticsRange>(initialAnalytics.range);
-  const [analytics, setAnalytics] =
-    useState<DoctorAnalyticsData>(initialAnalytics);
-  const [todayAppointments, setTodayAppointments] =
-    useState<DashboardAppointmentItem[]>(initialToday);
-  const [recentAppointments, setRecentAppointments] =
-    useState<DashboardAppointmentItem[]>(initialRecent);
+  const [analytics, setAnalytics] = useState<DoctorAnalyticsData>(initialAnalytics);
+  const [todayAppointments, setTodayAppointments] = useState<DashboardAppointmentItem[]>(initialToday);
+  const [recentAppointments, setRecentAppointments] = useState<DashboardAppointmentItem[]>(initialRecent);
   const [isLoadingRange, setIsLoadingRange] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(initialLoadFailed);
   const [isLive, setIsLive] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
-  const [greetingKey, setGreetingKey] = useState<
-    "goodMorning" | "goodAfternoon" | "goodEvening"
-  >("goodMorning");
+
+  const controllerRef = useRef<OverviewController | null>(null);
   const rangeRef = useRef(range);
+  rangeRef.current = range;
 
-  useEffect(() => {
-    rangeRef.current = range;
-  }, [range]);
-
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) setGreetingKey("goodMorning");
-    else if (hour < 17) setGreetingKey("goodAfternoon");
-    else setGreetingKey("goodEvening");
-  }, []);
-
-  useEffect(() => {
-    setAnalytics(initialAnalytics);
-  }, [initialAnalytics]);
-
-  useEffect(() => {
-    setTodayAppointments(initialToday);
-  }, [initialToday]);
-
-  useEffect(() => {
-    setRecentAppointments(initialRecent);
-  }, [initialRecent]);
-
-  const refreshDashboardData = useCallback(
-    async (activeRange: AnalyticsRange) => {
-      if (!resolvedDoctorId) return;
-
-      const supabase = createClient();
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-      const endOfToday = new Date();
-      endOfToday.setHours(23, 59, 59, 999);
-
-      const [analyticsRes, todayRes, recentRes] = await Promise.all([
-        supabase.rpc("get_doctor_analytics", { p_range: activeRange }),
-        supabase
-          .from("appointments")
-          .select(
-            `
-            id,
-            patient_id,
-            appointment_time,
-            status,
-            reason,
-            patient:profiles!appointments_patient_id_fkey(full_name, full_name_en, phone, avatar_url)
-          `
-          )
-          .eq("doctor_id", resolvedDoctorId)
-          .gte("appointment_time", startOfToday.toISOString())
-          .lte("appointment_time", endOfToday.toISOString())
-          .in("status", ["pending", "in_progress"])
-          .order("appointment_time", { ascending: true })
-          .limit(6),
-        supabase
-          .from("appointments")
-          .select(
-            `
-            id,
-            patient_id,
-            appointment_time,
-            status,
-            reason,
-            patient:profiles!appointments_patient_id_fkey(full_name, full_name_en, phone, avatar_url)
-          `
-          )
-          .eq("doctor_id", resolvedDoctorId)
-          .order("appointment_time", { ascending: false })
-          .limit(5),
-      ]);
-
-      if (!analyticsRes.error && analyticsRes.data) {
-        setAnalytics(analyticsRes.data as DoctorAnalyticsData);
-      }
-
-      if (!todayRes.error) {
-        const rows = ((todayRes.data ?? []) as any[]).map((row) => ({
-          ...row,
-          patient: normalizePatient(row.patient),
-        }));
-        setTodayAppointments(rows as DashboardAppointmentItem[]);
-      }
-
-      if (!recentRes.error) {
-        const rows = ((recentRes.data ?? []) as any[]).map((row) => ({
-          ...row,
-          patient: normalizePatient(row.patient),
-        }));
-        setRecentAppointments(rows as DashboardAppointmentItem[]);
-      }
-    },
-    [resolvedDoctorId]
-  );
-
+  // data controller (latest-wins + debounce live in overview-controller.ts, unit-tested without React)
   useEffect(() => {
     if (!resolvedDoctorId) return;
+    const controller = createOverviewController({
+      initialRange: rangeRef.current,
+      fetchData: (r) => fetchOverviewData(supabase, resolvedDoctorId, r),
+      onData: (parts) => {
+        if (parts.analytics) setAnalytics(parts.analytics);
+        if (parts.today) setTodayAppointments(parts.today);
+        if (parts.recent) setRecentAppointments(parts.recent);
+      },
+      onLoading: setIsLoadingRange,
+      onError: setLoadFailed,
+    });
+    controllerRef.current = controller;
+    return () => { controller.dispose(); controllerRef.current = null; };
+  }, [supabase, resolvedDoctorId]);
 
-    const supabase = createClient();
+  // realtime: filtered by doctor, cleaned up on unmount, bursts debounced into one refresh
+  useEffect(() => {
+    if (!resolvedDoctorId) return;
     const channel = supabase
-      .channel(`doctor-overview-appointments:${resolvedDoctorId}`)
+      .channel(`doctor-overview:${resolvedDoctorId}`)
       .on(
         "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "appointments",
-          filter: `doctor_id=eq.${resolvedDoctorId}`,
-        },
-        async (payload) => {
-          if (payload.eventType === "INSERT") {
-            setToastVisible(true);
-          }
-
-          await refreshDashboardData(rangeRef.current);
-          router.refresh();
+        { event: "*", schema: "public", table: "appointments", filter: `doctor_id=eq.${resolvedDoctorId}` },
+        (payload) => {
+          if (payload.eventType === "INSERT") setToastVisible(true);
+          controllerRef.current?.refreshSoon();
         }
       )
       .subscribe((status) => {
         setIsLive(status === "SUBSCRIBED");
+        // (re)connected: catch up on anything missed while offline or between SSR and subscribe
+        if (status === "SUBSCRIBED") controllerRef.current?.refreshSoon();
       });
-
-    return () => {
-      setIsLive(false);
-      void supabase.removeChannel(channel);
-    };
-  }, [resolvedDoctorId, refreshDashboardData, router]);
+    return () => { setIsLive(false); void supabase.removeChannel(channel); };
+  }, [supabase, resolvedDoctorId]);
 
   useEffect(() => {
     if (!toastVisible) return;
@@ -197,26 +108,14 @@ export function DoctorOverviewClient({
     return () => window.clearTimeout(timer);
   }, [toastVisible]);
 
-  const handleRangeChange = async (nextRange: AnalyticsRange) => {
-    if (nextRange === range) return;
-    setRange(nextRange);
-    setIsLoadingRange(true);
-    try {
-      await refreshDashboardData(nextRange);
-    } finally {
-      setIsLoadingRange(false);
-    }
+  const handleRangeChange = (next: AnalyticsRange) => {
+    if (next === range) return;
+    setRange(next);
+    void controllerRef.current?.changeRange(next);
   };
 
-  const todayFormatted = new Intl.DateTimeFormat(
-    locale === "fa" ? "fa-AF" : "en-US",
-    {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }
-  ).format(new Date());
+  const greetingKey = greetingKeyFor(now);
+  const todayFormatted = formatClinicDate(now, locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
   const ranges: { key: AnalyticsRange; label: string }[] = [
     { key: "today", label: t("ranges.today") },
@@ -226,12 +125,7 @@ export function DoctorOverviewClient({
   ];
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.35 }}
-      className="space-y-6"
-    >
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }} className="space-y-6">
       <AnimatePresence>
         {toastVisible && (
           <motion.div
@@ -245,12 +139,8 @@ export function DoctorOverviewClient({
               <Radio className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-foreground">
-                {tLive("newAppointmentTitle")}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {tLive("newAppointmentDesc")}
-              </p>
+              <p className="text-sm font-semibold text-foreground">{tLive("newAppointmentTitle")}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{tLive("newAppointmentDesc")}</p>
             </div>
             <button
               type="button"
@@ -264,10 +154,26 @@ export function DoctorOverviewClient({
         )}
       </AnimatePresence>
 
-      {/* هدر: خوش‌آمدگویی داینامیک + فیلتر تاریخ و بازه زمانی */}
+      {loadFailed && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200"
+        >
+          <span>{t("loadError")}</span>
+          <button
+            type="button"
+            onClick={() => void controllerRef.current?.refreshNow()}
+            className="rounded-lg px-2.5 py-1 font-semibold hover:bg-amber-500/20"
+          >
+            {t("retry")}
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <div className="mb-1.5 flex flex-wrap items-center gap-2">
+          {/* min-h reserves the badge's height so the heading does not jump when "Live" appears (CLS) */}
+          <div className="mb-1.5 flex min-h-6 flex-wrap items-center gap-2">
             {isLive && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                 <span className="relative flex h-2 w-2">
@@ -281,9 +187,7 @@ export function DoctorOverviewClient({
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {t(`greeting.${greetingKey}`)}
             {locale === "fa" ? "، " : ", "}
-            <span className="text-teal-600 dark:text-teal-400">
-              {doctorName}
-            </span>
+            <span className="text-teal-600 dark:text-teal-400">{doctorName}</span>
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
@@ -295,12 +199,10 @@ export function DoctorOverviewClient({
                 key={item.key}
                 type="button"
                 onClick={() => handleRangeChange(item.key)}
-                disabled={isLoadingRange}
+                aria-pressed={range === item.key}
                 className={cn(
                   "relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
-                  range === item.key
-                    ? "text-white"
-                    : "text-muted-foreground hover:text-foreground"
+                  range === item.key ? "text-white" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {range === item.key && (
@@ -313,9 +215,10 @@ export function DoctorOverviewClient({
                 <span className="relative z-10">{item.label}</span>
               </button>
             ))}
-            {isLoadingRange && (
-              <Loader2 className="mx-2 h-3.5 w-3.5 animate-spin text-teal-600" />
-            )}
+            {/* fixed-size slot: the spinner never changes the width of the pill group */}
+            <span className="mx-1 flex h-3.5 w-3.5 items-center justify-center" aria-hidden={!isLoadingRange}>
+              {isLoadingRange && <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-600" />}
+            </span>
           </div>
 
           <div className="hidden items-center gap-2 rounded-xl border border-border/70 bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-xs sm:flex">
@@ -325,36 +228,20 @@ export function DoctorOverviewClient({
         </div>
       </div>
 
-      {/* ردیف ۱: کارت‌های KPI */}
       <DoctorKpiCards kpis={analytics.kpis} />
 
-      {/* ردیف ۲: چارت میله‌ای + چارت دونات + صف نوبت‌های امروز */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <PatientFlowChart data={analytics.series} />
-        </div>
-        <div className="lg:col-span-4">
-          <AppointmentStatusDonut kpis={analytics.kpis} />
-        </div>
-        <div className="lg:col-span-3">
-          <TodayQueueWidget appointments={todayAppointments} />
-        </div>
+        <div className="lg:col-span-5"><PatientFlowChart data={analytics.series} /></div>
+        <div className="lg:col-span-4"><AppointmentStatusDonut kpis={analytics.kpis} /></div>
+        <div className="lg:col-span-3"><TodayQueueWidget appointments={todayAppointments} /></div>
       </div>
 
-      {/* ردیف ۳: مریضان اخیر + چارت روند درآمد + دسترسی سریع */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <RecentPatientsTable appointments={recentAppointments} />
-        </div>
+        <div className="lg:col-span-5"><RecentPatientsTable appointments={recentAppointments} /></div>
         <div className="lg:col-span-4">
-          <RevenueAreaChart
-            data={analytics.series}
-            totalRevenue={Number(analytics.kpis.total_revenue) || 0}
-          />
+          <RevenueAreaChart data={analytics.series} totalRevenue={Number(analytics.kpis.total_revenue) || 0} />
         </div>
-        <div className="lg:col-span-3">
-          <QuickActionsWidget />
-        </div>
+        <div className="lg:col-span-3"><QuickActionsWidget /></div>
       </div>
     </motion.div>
   );

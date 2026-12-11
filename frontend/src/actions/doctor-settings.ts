@@ -1,23 +1,25 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-
-const doctorSettingsSchema = z.object({
-  consultation_fee: z.coerce.number().min(0, "invalidFee"),
-  specialty: z.string().trim().min(2, "specialtyRequired"),
-  specialty_en: z.string().trim().optional().nullable(),
-  bio: z.string().trim().optional().nullable(),
-  bio_en: z.string().trim().optional().nullable(),
-  is_active: z.boolean(),
-});
+import { requireDoctor } from "@/lib/auth/require-doctor"
+import { mapDbError, type ActionErrorKey } from "@/lib/doctor/db-errors";
+import { doctorSettingsSchema, fieldErrorsFrom } from "@/lib/doctor/validation"
 
 export interface UpdateDoctorSettingsState {
   success: boolean;
-  errorKey?: string;
+  errorKey?: ActionErrorKey;
   fieldErrors?: Record<string, string>;
 }
+
+/** field -> i18n key (independent of the installed zod version / default messages) */
+const FIELD_KEYS: Record<string, string> = {
+  consultation_fee: "invalidFee",
+  specialty: "specialtyRequired",
+  specialty_en: "invalidInput",
+  bio: "invalidInput",
+  bio_en: "invalidInput",
+  is_active: "invalidInput",
+};
 
 export async function updateDoctorSettings(input: {
   consultation_fee: number | string;
@@ -27,40 +29,14 @@ export async function updateDoctorSettings(input: {
   bio_en?: string | null;
   is_active: boolean;
 }): Promise<UpdateDoctorSettingsState> {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, errorKey: "unauthorized" };
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile || profile.role !== "doctor") {
-    return { success: false, errorKey: "unauthorized" };
-  }
+  const ctx = await requireDoctor();
+  if (!ctx) return { success: false, errorKey: "unauthorized" };
+  const { supabase, user } = ctx;
 
   const parsed = doctorSettingsSchema.safeParse(input);
+  if (!parsed.success) return { success: false, fieldErrors: fieldErrorsFrom(parsed.error, FIELD_KEYS) };
 
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const field = issue.path[0]?.toString();
-      if (field && !fieldErrors[field]) {
-        fieldErrors[field] = issue.message;
-      }
-    }
-    return { success: false, fieldErrors };
-  }
-
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("doctors")
     .update({
       consultation_fee: parsed.data.consultation_fee,
@@ -70,16 +46,18 @@ export async function updateDoctorSettings(input: {
       bio_en: parsed.data.bio_en || null,
       is_active: parsed.data.is_active,
     })
-    .eq("id", user.id);
+    .eq("id", user.id)               // always the session user, never client input
+    .select("id")
+    .maybeSingle();
 
   if (error) {
-    console.error("updateDoctorSettings error:", error.message);
-    return { success: false, errorKey: "saveFailed" };
+    console.error("updateDoctorSettings:", error.code, error.message);
+    return { success: false, errorKey: mapDbError(error) };
   }
+  if (!data) return { success: false, errorKey: "saveFailed" };   // 0 rows updated
 
   revalidatePath("/[locale]/dashboard/doctor", "layout");
   revalidatePath("/[locale]/dashboard/doctor/settings", "page");
   revalidatePath("/[locale]/doctors", "page");
-
   return { success: true };
 }

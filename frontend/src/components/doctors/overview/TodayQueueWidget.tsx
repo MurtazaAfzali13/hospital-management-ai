@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { motion } from "framer-motion";
 import { ArrowUpRight, CalendarCheck2 } from "lucide-react";
+import { formatClinicTime } from "@/lib/doctor/clinic-time";
 import type { DashboardAppointmentItem } from "./types";
 
 interface TodayQueueWidgetProps {
@@ -16,11 +17,8 @@ export function TodayQueueWidget({ appointments }: TodayQueueWidgetProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
 
-  const formatTime = (iso: string) =>
-    new Intl.DateTimeFormat(locale === "fa" ? "fa-AF" : "en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(iso));
+  // explicit clinic timezone: the server render (UTC) and the browser render now print the SAME time
+  const formatTime = (iso: string) => formatClinicTime(iso, locale);
 
   return (
     <motion.div
@@ -30,13 +28,8 @@ export function TodayQueueWidget({ appointments }: TodayQueueWidgetProps) {
       className="flex flex-col rounded-2xl border border-border/70 bg-card p-5 shadow-xs"
     >
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-foreground">
-          {t("upcoming.title")}
-        </h2>
-        <Link
-          href="/dashboard/doctor/appointments"
-          className="text-xs font-medium text-teal-600 hover:underline dark:text-teal-400"
-        >
+        <h2 className="text-base font-semibold text-foreground">{t("upcoming.title")}</h2>
+        <Link href="/dashboard/doctor/appointments" className="text-xs font-medium text-teal-600 hover:underline dark:text-teal-400">
           {t("viewAll")}
         </Link>
       </div>
@@ -49,10 +42,7 @@ export function TodayQueueWidget({ appointments }: TodayQueueWidgetProps) {
           </div>
         ) : (
           appointments.map((appt, idx) => {
-            const pName =
-              !isRtl && appt.patient?.full_name_en
-                ? appt.patient.full_name_en
-                : appt.patient?.full_name ?? "—";
+            const pName = !isRtl && appt.patient?.full_name_en ? appt.patient.full_name_en : appt.patient?.full_name ?? "—";
             return (
               <Link
                 key={appt.id}
@@ -63,12 +53,9 @@ export function TodayQueueWidget({ appointments }: TodayQueueWidgetProps) {
                   #{idx + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-foreground">
-                    {pName}
-                  </p>
+                  <p className="truncate text-xs font-semibold text-foreground">{pName}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {formatTime(appt.appointment_time)} •{" "}
-                    {appt.reason || t("upcoming.generalVisit")}
+                    {formatTime(appt.appointment_time)} • {appt.reason || t("upcoming.generalVisit")}
                   </p>
                 </div>
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />

@@ -493,13 +493,15 @@
       "status": "Status",
       "empty": "No recent appointments yet."
     },
-    "quickActions": {
+  "quickActions": {
       "title": "Quick Actions",
-      "manageQueue": "Manage Queue",
-      "patientRecords": "Patient Records",
-      "payments": "Payments & Billing",
+      "manageQueue": "Manage Queue & Appointments",
+      "patientRecords": "Records & Prescriptions",
+      "payments": "Record & Review Payments",
       "profileSettings": "Profile Settings"
-    }
+    },
+    "loadError": "Couldn't refresh the dashboard data.",
+    "retry": "Retry"
   },
   "appointments": {
     "title": "Appointments & Queue",
@@ -532,6 +534,21 @@
       "amountLabel": "Amount Paid",
       "cancel": "Cancel",
       "confirm": "Confirm Payment"
+    },
+    "errors": {
+      "unauthorized": "Please sign in to your doctor account again.",
+      "forbidden": "You do not have permission to perform this action.",
+      "invalidInput": "The submitted data is invalid.",
+      "notFound": "Appointment not found.",
+      "invalidTransition": "Cannot change the appointment from its current status.",
+      "alreadyPaid": "Payment for this appointment has already been recorded.",
+      "notBillable": "Payment can only be recorded for in-progress or completed appointments.",
+      "invalidAmount": "Please enter a valid payment amount.",
+      "alreadyExists": "This record already exists.",
+      "recordAlreadyExists": "A medical record already exists for this appointment.",
+      "patientNotFound": "Patient not found.",
+      "ruleViolated": "This action violates a system rule.",
+      "saveFailed": "Could not save changes. Please try again."
     }
   },
   "patients": {
@@ -597,9 +614,23 @@
     },
     "errors": {
       "diagnosisRequired": "Diagnosis is required.",
+      "prescriptionFailed": "Medical record was saved, but the prescription failed. Please try again.",
       "unauthorized": "You are not authorized to save this record.",
+      "forbidden": "You do not have permission to access this record.",
+      "invalidInput": "Please check the form fields and try again.",
+      "notFound": "Appointment or record not found.",
+      "invalidTransition": "Status transition is not allowed.",
+      "alreadyPaid": "Payment for this appointment has already been recorded.",
+      "notBillable": "This appointment is not billable.",
+      "invalidAmount": "Please enter a valid amount.",
+      "alreadyExists": "This item already exists.",
+      "recordAlreadyExists": "A medical record has already been created for this appointment.",
+      "patientNotFound": "Patient not found.",
+      "ruleViolated": "This action violates a system rule.",
       "saveFailed": "Could not save the medical record. Please try again.",
-      "prescriptionFailed": "Record saved but prescription failed. Please retry."
+      "medicationTooLong": "One of the medication fields exceeds the maximum length.",
+      "textTooLong": "The entered text exceeds the maximum allowed length.",
+      "tooManyMedications": "Too many medications in a single prescription."
     }
   },
   "earnings": {
@@ -631,6 +662,21 @@
       "amount": "Amount",
       "status": "Status",
       "actions": "Actions"
+    },
+    "errors": {
+      "unauthorized": "Please sign in to your doctor account again.",
+      "forbidden": "You do not have permission to perform this action.",
+      "invalidInput": "The submitted data is invalid.",
+      "notFound": "Appointment or payment not found.",
+      "invalidTransition": "Status transition is not allowed.",
+      "alreadyPaid": "This appointment has already been marked as paid.",
+      "notBillable": "This appointment is not in a billable status.",
+      "invalidAmount": "Please enter a valid payment amount.",
+      "alreadyExists": "This payment already exists.",
+      "recordAlreadyExists": "A medical record already exists for this appointment.",
+      "patientNotFound": "Patient not found.",
+      "ruleViolated": "This payment was refunded and cannot be modified.",
+      "saveFailed": "Could not record payment. Please try again."
     }
   },
   "settings": {

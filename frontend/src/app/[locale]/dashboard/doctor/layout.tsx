@@ -1,8 +1,8 @@
 import React from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { DoctorShell } from "@/components/doctors/doctordashboard/DoctorShell"
-import type { DoctorSidebarProfile } from "@/components/doctors/doctordashboard/DoctorSidebar"
+import { DoctorShell } from "@/components/doctors/doctordashboard/DoctorShell";
+import type { DoctorSidebarProfile } from "@/components/doctors/doctordashboard/DoctorSidebar";
 
 export default async function DoctorDashboardLayout({
   children,
@@ -14,40 +14,18 @@ export default async function DoctorDashboardLayout({
   const { locale } = await params;
   const supabase = await createClient();
 
-  // ۱. بررسی احراز هویت سمت سرور
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect(`/${locale}/login`);
 
-  if (!user) {
-    redirect(`/${locale}/login`);
-  }
-
-  // ۲. خواندن اطلاعات کامل داکتر همراه با پروفایل (دقیقاً مشابه الگوی DoctorsPage)
   const { data: doctorData, error } = await supabase
     .from("doctors")
-    .select(`
-      id,
-      specialty,
-      specialty_en,
-      consultation_fee,
-      is_active,
-      profiles!inner (
-        id,
-        full_name,
-        full_name_en,
-        avatar_url,
-        role
-      )
-    `)
+    .select(`id, specialty, specialty_en, consultation_fee, is_active,
+             profiles!inner ( id, full_name, full_name_en, avatar_url, role )`)
     .eq("id", user.id)
     .single();
 
-  const profile = Array.isArray(doctorData?.profiles)
-    ? doctorData.profiles[0]
-    : doctorData?.profiles;
+  const profile = Array.isArray(doctorData?.profiles) ? doctorData.profiles[0] : doctorData?.profiles;
 
-  // اگر کاربر داکتر نبود یا رکوردش در جدول doctors نبود
   if (error || !doctorData || !profile || profile.role !== "doctor") {
     console.error("Doctor layout fetch error:", error?.message);
     redirect(`/${locale}/dashboard/patient`);
@@ -65,5 +43,10 @@ export default async function DoctorDashboardLayout({
     isActive: doctorData.is_active,
   };
 
-  return <DoctorShell doctor={doctorProfile}>{children}</DoctorShell>;
+  // serverNow: the topbar date starts from THIS instant on the client too (no SSR/hydration mismatch)
+  return (
+    <DoctorShell doctor={doctorProfile} serverNow={new Date().toISOString()}>
+      {children}
+    </DoctorShell>
+  );
 }

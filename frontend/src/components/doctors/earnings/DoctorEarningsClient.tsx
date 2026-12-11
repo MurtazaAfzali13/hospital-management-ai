@@ -12,6 +12,7 @@ import {
   Loader2,
   Phone,
   Search,
+  AlertCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,10 @@ export function DoctorEarningsClient({
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [rowError, setRowError] = useState<{
+    appointmentId: string;
+    message: string;
+  } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const formatCurrency = (amount: number) =>
@@ -114,27 +119,41 @@ export function DoctorEarningsClient({
 
   const handleMarkPaid = (row: DoctorEarningRow) => {
     setBusyId(row.appointmentId);
+    setRowError((prev) =>
+      prev?.appointmentId === row.appointmentId ? null : prev
+    );
+
     startTransition(async () => {
-      const res = await recordAppointmentPayment(
-        row.appointmentId,
-        row.amount || defaultFee
-      );
-      if (res.success) {
-        setRows((prev) =>
-          prev.map((item) =>
-            item.appointmentId === row.appointmentId
-              ? {
-                  ...item,
-                  status: "paid",
-                  amount: res.amount ?? item.amount,
-                  paidAt: new Date().toISOString(),
-                  paymentId: item.paymentId ?? "temp",
-                }
-              : item
-          )
+      try {
+        const res = await recordAppointmentPayment(
+          row.appointmentId,
+          row.amount || defaultFee
         );
+
+        if (res.success) {
+          setRows((prev) =>
+            prev.map((item) =>
+              item.appointmentId === row.appointmentId
+                ? {
+                    ...item,
+                    status: "paid",
+                    amount: res.amount,
+                    paidAt: res.paidAt,
+                    paymentId: res.paymentId,
+                  }
+                : item
+            )
+          );
+          setRowError(null);
+        } else {
+          setRowError({
+            appointmentId: row.appointmentId,
+            message: t(`errors.${res.errorKey}`),
+          });
+        }
+      } finally {
+        setBusyId(null);
       }
-      setBusyId(null);
     });
   };
 
@@ -297,6 +316,10 @@ export function DoctorEarningsClient({
                       ? row.patientNameEn
                       : row.patientName;
                   const isBusy = isPending && busyId === row.appointmentId;
+                  const currentRowError =
+                    rowError?.appointmentId === row.appointmentId
+                      ? rowError.message
+                      : null;
 
                   return (
                     <motion.tr
@@ -346,19 +369,30 @@ export function DoctorEarningsClient({
                             {t("paidBadge")}
                           </span>
                         ) : row.status === "unpaid" ? (
-                          <Button
-                            size="sm"
-                            disabled={isBusy}
-                            onClick={() => handleMarkPaid(row)}
-                            className="h-8 gap-1.5 rounded-xl bg-teal-600 text-xs text-white hover:bg-teal-700"
-                          >
-                            {isBusy ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Wallet className="h-3.5 w-3.5" />
+                          <div className="flex flex-col items-start gap-1">
+                            <Button
+                              size="sm"
+                              disabled={isBusy}
+                              onClick={() => handleMarkPaid(row)}
+                              className="h-8 gap-1.5 rounded-xl bg-teal-600 text-xs text-white hover:bg-teal-700"
+                            >
+                              {isBusy ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Wallet className="h-3.5 w-3.5" />
+                              )}
+                              {t("markPaid")}
+                            </Button>
+                            {currentRowError && (
+                              <p
+                                role="alert"
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400"
+                              >
+                                <AlertCircle className="h-3 w-3 shrink-0" />
+                                {currentRowError}
+                              </p>
                             )}
-                            {t("markPaid")}
-                          </Button>
+                          </div>
                         ) : (
                           <span className="text-xs text-muted-foreground">—</span>
                         )}
