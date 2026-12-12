@@ -40,7 +40,7 @@ export function createOverviewController(deps: OverviewControllerDeps): Overview
     try {
       data = await deps.fetchData(target);
     } catch (e) {
-      console.error("overview load failed:", e);
+      console.warn("overview load failed:", e);
       if (!disposed && id === seq) { deps.onError(true); deps.onLoading(false); }
       return false;
     }

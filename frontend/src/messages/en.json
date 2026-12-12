@@ -356,90 +356,6 @@
     "emptyDesc": "پس از تکمیل ویزیت توسط داکتر، تشخیص و توصیه‌های طبی شما در این بخش نمایش داده می‌شود."
   },
   "overview": {
-  "greeting": {
-    "goodMorning": "Good Morning",
-    "goodAfternoon": "Good Afternoon",
-    "goodEvening": "Good Evening"
-  },
-  "subtitle": "Here's what's happening with your patients and schedule.",
-  "currency": "AFN",
-  "viewAll": "View All",
-  "ranges": {
-    "today": "Today",
-    "week": "7 Days",
-    "month": "Monthly",
-    "year": "Yearly"
-  },
-  "kpi": {
-    "totalAppointments": "Total Appointments",
-    "inSelectedPeriod": "In selected period",
-    "completedPatients": "Completed Patients",
-    "visitedAndDischarged": "Visited & discharged",
-    "revenue": "Total Revenue",
-    "unpaid": "Unpaid",
-    "pendingQueue": "In Queue"
-  },
-  "status": {
-    "completed": "Completed",
-    "in_progress": "In Progress",
-    "pending": "Pending",
-    "no_show": "No Show",
-    "cancelled": "Cancelled"
-  },
-  "charts": {
-    "patientFlow": "Patient Flow",
-    "patientFlowSub": "Total appointments vs completed visits",
-    "total": "Total",
-    "completed": "Completed",
-    "statusOverview": "Appointment Status",
-    "statusOverviewSub": "Breakdown of appointments in this period",
-    "revenueOverview": "Revenue Overview",
-    "revenueSub": "Paid consultation fees over time",
-    "noData": "No data available for this period."
-  },
-  "upcoming": {
-    "title": "Today's Queue",
-    "empty": "No pending appointments for today.",
-    "generalVisit": "General Visit"
-  },
-  "recentPatients": {
-    "title": "Recent Patients",
-    "name": "Patient",
-    "reason": "Reason",
-    "status": "Status",
-    "empty": "No recent appointments yet."
-  },
-  "quickActions": {
-    "title": "Quick Actions",
-    "manageQueue": "Manage Queue",
-    "patientRecords": "Patient Records",
-    "payments": "Payments & Billing",
-    "profileSettings": "Profile Settings"
-  }
-},
-"DoctorDashboard": {
-  "nav": {
-    "overview": "Dashboard & Stats",
-    "appointments": "Appointments & Queue",
-    "patients": "Patients & Records",
-    "earnings": "Earnings & Payments",
-    "settings": "Profile Settings",
-    "signOut": "Sign Out",
-    "activeStatus": "Active"
-  },
-  "topbar": {
-    "openMenu": "Open menu",
-    "closeMenu": "Close menu",
-    "toggleTheme": "Toggle light and dark mode",
-    "backToSite": "Main Site"
-  },
-  "realtime": {
-    "live": "Live",
-    "newAppointmentTitle": "New appointment booked",
-    "newAppointmentDesc": "A patient just booked a visit. Your queue has been updated.",
-    "dismiss": "Dismiss"
-  },
-  "overview": {
     "greeting": {
       "goodMorning": "Good Morning",
       "goodAfternoon": "Good Afternoon",
@@ -493,219 +409,315 @@
       "status": "Status",
       "empty": "No recent appointments yet."
     },
-  "quickActions": {
+    "quickActions": {
       "title": "Quick Actions",
-      "manageQueue": "Manage Queue & Appointments",
-      "patientRecords": "Records & Prescriptions",
-      "payments": "Record & Review Payments",
+      "manageQueue": "Manage Queue",
+      "patientRecords": "Patient Records",
+      "payments": "Payments & Billing",
       "profileSettings": "Profile Settings"
-    },
-    "loadError": "Couldn't refresh the dashboard data.",
-    "retry": "Retry"
-  },
-  "appointments": {
-    "title": "Appointments & Queue",
-    "subtitle": "Manage today's queue, update live visit status, and record consultation payments.",
-    "searchPlaceholder": "Search patient name or phone...",
-    "currency": "AFN",
-    "queueNumber": "Queue #{num}",
-    "years": "yrs",
-    "reason": "Reason",
-    "paid": "Paid",
-    "recordPayment": "Record Payment",
-    "empty": "No appointments found for this filter.",
-    "emptyHint": "Try changing the date or status filter.",
-    "filters": {
-      "today": "Today",
-      "upcoming": "Upcoming",
-      "past": "Past",
-      "all": "All Dates",
-      "allStatuses": "All Statuses"
-    },
-    "actions": {
-      "startVisit": "Start Visit",
-      "completeVisit": "Complete Visit",
-      "noShow": "No Show",
-      "openRecord": "Record & Rx"
-    },
-    "paymentModal": {
-      "title": "Confirm Consultation Payment",
-      "desc": "The default amount is loaded from your consultation fee. Confirming will immediately update your revenue analytics.",
-      "amountLabel": "Amount Paid",
-      "cancel": "Cancel",
-      "confirm": "Confirm Payment"
-    },
-    "errors": {
-      "unauthorized": "Please sign in to your doctor account again.",
-      "forbidden": "You do not have permission to perform this action.",
-      "invalidInput": "The submitted data is invalid.",
-      "notFound": "Appointment not found.",
-      "invalidTransition": "Cannot change the appointment from its current status.",
-      "alreadyPaid": "Payment for this appointment has already been recorded.",
-      "notBillable": "Payment can only be recorded for in-progress or completed appointments.",
-      "invalidAmount": "Please enter a valid payment amount.",
-      "alreadyExists": "This record already exists.",
-      "recordAlreadyExists": "A medical record already exists for this appointment.",
-      "patientNotFound": "Patient not found.",
-      "ruleViolated": "This action violates a system rule.",
-      "saveFailed": "Could not save changes. Please try again."
     }
   },
-  "patients": {
-    "title": "Patients & Records",
-    "subtitle": "All patients who have booked appointments with you.",
-    "searchPlaceholder": "Search by name or phone...",
-    "totalCount": "{count} patients",
-    "empty": "No patients found yet.",
-    "emptyHint": "Patients appear here after they book an appointment with you.",
-    "years": "yrs",
-    "lastVisit": "Last visit",
-    "totalVisits": "Total visits",
-    "openFile": "Open Medical File",
-    "gender": {
-      "male": "Male",
-      "female": "Female",
-      "other": "Other"
-    }
-  },
-  "patientRecord": {
-    "backToList": "Back to patients",
-    "linkedAppointment": "Linked to current appointment",
-    "years": "yrs",
-    "gender": {
-      "male": "Male",
-      "female": "Female",
-      "other": "Other"
+  "DoctorDashboard": {
+    "nav": {
+      "overview": "Dashboard & Stats",
+      "appointments": "Appointments & Queue",
+      "patients": "Patients & Records",
+      "earnings": "Earnings & Payments",
+      "settings": "Profile Settings",
+      "signOut": "Sign Out",
+      "activeStatus": "Active"
     },
-    "form": {
-      "title": "New Visit Record",
-      "subtitle": "Document diagnosis and build a structured prescription.",
-      "symptoms": "Symptoms",
-      "symptomsPlaceholder": "Patient-reported symptoms...",
-      "diagnosis": "Diagnosis",
-      "diagnosisPlaceholder": "Primary diagnosis (required)",
-      "notes": "Clinical notes",
-      "notesPlaceholder": "Additional observations or follow-up plan...",
-      "medications": "Prescription medications",
-      "addMedication": "Add medication",
-      "removeMedication": "Remove medication",
-      "medicationN": "Medication #{num}",
-      "medName": "Medication name",
-      "medNamePlaceholder": "e.g. Amoxicillin",
-      "dosage": "Dosage",
-      "dosagePlaceholder": "e.g. 500mg",
-      "frequency": "Frequency",
-      "frequencyPlaceholder": "e.g. 3 times daily",
-      "duration": "Duration",
-      "durationPlaceholder": "e.g. 7 days",
-      "instructions": "Instructions",
-      "instructionsPlaceholder": "e.g. After meals",
-      "submit": "Save Record & Prescription",
-      "success": "Medical record saved successfully."
+    "topbar": {
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "toggleTheme": "Toggle light and dark mode",
+      "backToSite": "Main Site"
     },
-    "history": {
-      "title": "Visit History",
-      "count": "{count} records",
-      "empty": "No previous medical records.",
-      "emptyHint": "New visits you document will appear here chronologically.",
-      "symptoms": "Symptoms",
-      "notes": "Notes",
-      "prescription": "Prescription"
+    "realtime": {
+      "live": "Live",
+      "newAppointmentTitle": "New appointment booked",
+      "newAppointmentDesc": "A patient just booked a visit. Your queue has been updated.",
+      "dismiss": "Dismiss"
     },
-    "errors": {
-      "diagnosisRequired": "Diagnosis is required.",
-      "prescriptionFailed": "Medical record was saved, but the prescription failed. Please try again.",
-      "unauthorized": "You are not authorized to save this record.",
-      "forbidden": "You do not have permission to access this record.",
-      "invalidInput": "Please check the form fields and try again.",
-      "notFound": "Appointment or record not found.",
-      "invalidTransition": "Status transition is not allowed.",
-      "alreadyPaid": "Payment for this appointment has already been recorded.",
-      "notBillable": "This appointment is not billable.",
-      "invalidAmount": "Please enter a valid amount.",
-      "alreadyExists": "This item already exists.",
-      "recordAlreadyExists": "A medical record has already been created for this appointment.",
-      "patientNotFound": "Patient not found.",
-      "ruleViolated": "This action violates a system rule.",
-      "saveFailed": "Could not save the medical record. Please try again.",
-      "medicationTooLong": "One of the medication fields exceeds the maximum length.",
-      "textTooLong": "The entered text exceeds the maximum allowed length.",
-      "tooManyMedications": "Too many medications in a single prescription."
-    }
-  },
-  "earnings": {
-    "title": "Earnings & Payments",
-    "subtitle": "Track consultation fees, unpaid visits, and mark payments as received.",
-    "currency": "AFN",
-    "searchPlaceholder": "Search patient name or phone...",
-    "empty": "No transactions match this filter.",
-    "markPaid": "Mark as Paid",
-    "paidBadge": "Paid",
-    "kpi": {
-      "totalPaid": "Total Paid",
-      "unpaid": "Pending / Unpaid",
-      "today": "Today's Earnings"
+    "overview": {
+      "greeting": {
+        "goodMorning": "Good Morning",
+        "goodAfternoon": "Good Afternoon",
+        "goodEvening": "Good Evening"
+      },
+      "subtitle": "Here's what's happening with your patients and schedule.",
+      "currency": "AFN",
+      "viewAll": "View All",
+      "ranges": {
+        "today": "Today",
+        "week": "7 Days",
+        "month": "Monthly",
+        "year": "Yearly"
+      },
+      "kpi": {
+        "totalAppointments": "Total Appointments",
+        "inSelectedPeriod": "In selected period",
+        "completedPatients": "Completed Patients",
+        "visitedAndDischarged": "Visited & discharged",
+        "revenue": "Total Revenue",
+        "unpaid": "Unpaid",
+        "pendingQueue": "In Queue"
+      },
+      "status": {
+        "completed": "Completed",
+        "in_progress": "In Progress",
+        "pending": "Pending",
+        "no_show": "No Show",
+        "cancelled": "Cancelled"
+      },
+      "charts": {
+        "patientFlow": "Patient Flow",
+        "patientFlowSub": "Total appointments vs completed visits",
+        "total": "Total",
+        "completed": "Completed",
+        "statusOverview": "Appointment Status",
+        "statusOverviewSub": "Breakdown of appointments in this period",
+        "revenueOverview": "Revenue Overview",
+        "revenueSub": "Paid consultation fees over time",
+        "noData": "No data available for this period."
+      },
+      "upcoming": {
+        "title": "Today's Queue",
+        "empty": "No pending appointments for today.",
+        "generalVisit": "General Visit"
+      },
+      "recentPatients": {
+        "title": "Recent Patients",
+        "name": "Patient",
+        "reason": "Reason",
+        "status": "Status",
+        "empty": "No recent appointments yet."
+      },
+      "quickActions": {
+        "title": "Quick Actions",
+        "manageQueue": "Manage Queue & Appointments",
+        "patientRecords": "Records & Prescriptions",
+        "payments": "Record & Review Payments",
+        "profileSettings": "Profile Settings"
+      },
+      "loadError": "Couldn't refresh the dashboard data.",
+      "retry": "Retry"
     },
-    "filters": {
-      "all": "All",
+    "appointments": {
+      "title": "Appointments & Queue",
+      "subtitle": "Manage today's queue, update live visit status, and record consultation payments.",
+      "searchPlaceholder": "Search patient name or phone...",
+      "currency": "AFN",
+      "queueNumber": "Queue #{num}",
+      "years": "yrs",
+      "reason": "Reason",
       "paid": "Paid",
-      "unpaid": "Unpaid"
+      "recordPayment": "Record Payment",
+      "empty": "No appointments found for this filter.",
+      "emptyHint": "Try changing the date or status filter.",
+      "filters": {
+        "today": "Today",
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "all": "All Dates",
+        "allStatuses": "All Statuses"
+      },
+      "actions": {
+        "startVisit": "Start Visit",
+        "completeVisit": "Complete Visit",
+        "noShow": "No Show",
+        "openRecord": "Record & Rx"
+      },
+      "paymentModal": {
+        "title": "Confirm Consultation Payment",
+        "desc": "The default amount is loaded from your consultation fee. Confirming will immediately update your revenue analytics.",
+        "amountLabel": "Amount Paid",
+        "cancel": "Cancel",
+        "confirm": "Confirm Payment"
+      },
+      "errors": {
+        "unauthorized": "Please sign in to your doctor account again.",
+        "forbidden": "You do not have permission to perform this action.",
+        "invalidInput": "The submitted data is invalid.",
+        "notFound": "Appointment not found.",
+        "invalidTransition": "Cannot change the appointment from its current status.",
+        "alreadyPaid": "Payment for this appointment has already been recorded.",
+        "notBillable": "Payment can only be recorded for in-progress or completed appointments.",
+        "invalidAmount": "Please enter a valid payment amount.",
+        "alreadyExists": "This record already exists.",
+        "recordAlreadyExists": "A medical record already exists for this appointment.",
+        "patientNotFound": "Patient not found.",
+        "ruleViolated": "This action violates a system rule.",
+        "saveFailed": "Could not save changes. Please try again."
+      }
     },
-    "status": {
-      "paid": "Paid",
-      "unpaid": "Unpaid",
-      "refunded": "Refunded"
+    "patients": {
+      "title": "Patients & Records",
+      "subtitle": "All patients who have booked an appointment with you.",
+      "searchPlaceholder": "Search by name or phone number...",
+      "totalCount": "{count} patients",
+      "empty": "No patients found yet.",
+      "emptyHint": "Once patients book appointments, they will appear here.",
+      "years": "years old",
+      "lastVisit": "Last visit",
+      "totalVisits": "Total visits",
+      "openFile": "Open medical record",
+      "gender": {
+        "male": "Male",
+        "female": "Female",
+        "other": "Other"
+      },
+      "noResults": "No patients match your search.",
+      "pagination": {
+        "label": "Pagination",
+        "previous": "Previous",
+        "next": "Next",
+        "pageOf": "Page {page} of {count}"
+      }
     },
-    "table": {
-      "patient": "Patient",
-      "date": "Date",
-      "amount": "Amount",
-      "status": "Status",
-      "actions": "Actions"
+    "patientRecord": {
+      "backToList": "Back to patients",
+      "linkedAppointment": "Linked to current appointment",
+      "years": "yrs",
+      "gender": {
+        "male": "Male",
+        "female": "Female",
+        "other": "Other"
+      },
+      "form": {
+        "title": "New Visit Record",
+        "subtitle": "Document diagnosis and build a structured prescription.",
+        "symptoms": "Symptoms",
+        "symptomsPlaceholder": "Patient-reported symptoms...",
+        "diagnosis": "Diagnosis",
+        "diagnosisPlaceholder": "Primary diagnosis (required)",
+        "notes": "Clinical notes",
+        "notesPlaceholder": "Additional observations or follow-up plan...",
+        "medications": "Prescription medications",
+        "addMedication": "Add medication",
+        "removeMedication": "Remove medication",
+        "medicationN": "Medication #{num}",
+        "medName": "Medication name",
+        "medNamePlaceholder": "e.g. Amoxicillin",
+        "dosage": "Dosage",
+        "dosagePlaceholder": "e.g. 500mg",
+        "frequency": "Frequency",
+        "frequencyPlaceholder": "e.g. 3 times daily",
+        "duration": "Duration",
+        "durationPlaceholder": "e.g. 7 days",
+        "instructions": "Instructions",
+        "instructionsPlaceholder": "e.g. After meals",
+        "submit": "Save Record & Prescription",
+        "success": "Medical record saved successfully."
+      },
+      "history": {
+        "title": "Visit History",
+        "count": "{count} records",
+        "empty": "No previous medical records.",
+        "emptyHint": "New visits you document will appear here chronologically.",
+        "symptoms": "Symptoms",
+        "notes": "Notes",
+        "prescription": "Prescription"
+      },
+      "errors": {
+        "diagnosisRequired": "Diagnosis is required.",
+        "prescriptionFailed": "Medical record was saved, but the prescription failed. Please try again.",
+        "unauthorized": "You are not authorized to save this record.",
+        "forbidden": "You do not have permission to access this record.",
+        "invalidInput": "Please check the form fields and try again.",
+        "notFound": "Appointment or record not found.",
+        "invalidTransition": "Status transition is not allowed.",
+        "alreadyPaid": "Payment for this appointment has already been recorded.",
+        "notBillable": "This appointment is not billable.",
+        "invalidAmount": "Please enter a valid amount.",
+        "alreadyExists": "This item already exists.",
+        "recordAlreadyExists": "A medical record has already been created for this appointment.",
+        "patientNotFound": "Patient not found.",
+        "ruleViolated": "This action violates a system rule.",
+        "saveFailed": "Could not save the medical record. Please try again.",
+        "medicationTooLong": "One of the medication fields exceeds the maximum length.",
+        "textTooLong": "The entered text exceeds the maximum allowed length.",
+        "tooManyMedications": "Too many medications in a single prescription."
+      }
     },
-    "errors": {
-      "unauthorized": "Please sign in to your doctor account again.",
-      "forbidden": "You do not have permission to perform this action.",
-      "invalidInput": "The submitted data is invalid.",
-      "notFound": "Appointment or payment not found.",
-      "invalidTransition": "Status transition is not allowed.",
-      "alreadyPaid": "This appointment has already been marked as paid.",
-      "notBillable": "This appointment is not in a billable status.",
-      "invalidAmount": "Please enter a valid payment amount.",
-      "alreadyExists": "This payment already exists.",
-      "recordAlreadyExists": "A medical record already exists for this appointment.",
-      "patientNotFound": "Patient not found.",
-      "ruleViolated": "This payment was refunded and cannot be modified.",
-      "saveFailed": "Could not record payment. Please try again."
-    }
-  },
-  "settings": {
-    "title": "Profile Settings",
-    "subtitle": "Update your consultation fee, specialty, bio, and availability.",
-    "readOnlyProfile": "Doctor profile",
-    "form": {
-      "title": "Practice details",
-      "subtitle": "These details appear on your public doctor profile.",
-      "fee": "Consultation fee (AFN)",
-      "feeHint": "Used as the default amount when recording payments.",
-      "activeStatus": "Availability",
-      "active": "Accepting appointments",
-      "inactive": "Not accepting appointments",
-      "specialty": "Specialty (Dari/Persian)",
-      "specialtyEn": "Specialty (English)",
-      "bio": "Bio (Dari/Persian)",
-      "bioPlaceholder": "Write a short professional bio for patients...",
-      "bioEn": "Bio (English)",
-      "bioEnPlaceholder": "English version of your professional bio...",
-      "save": "Save changes",
-      "success": "Settings updated successfully."
+    "earnings": {
+      "title": "Earnings & Payments",
+      "subtitle": "Track consultation fees, unpaid visits, and mark payments as received.",
+      "currency": "AFN",
+      "searchPlaceholder": "Search patient name or phone...",
+      "empty": "No transactions match this filter.",
+      "markPaid": "Mark as Paid",
+      "paidBadge": "Paid",
+      "kpi": {
+        "totalPaid": "Total Paid",
+        "unpaid": "Pending / Unpaid",
+        "today": "Today's Earnings"
+      },
+      "filters": {
+        "all": "All",
+        "paid": "Paid",
+        "unpaid": "Unpaid"
+      },
+      "status": {
+        "paid": "Paid",
+        "unpaid": "Unpaid",
+        "refunded": "Refunded"
+      },
+      "table": {
+        "patient": "Patient",
+        "date": "Date",
+        "amount": "Amount",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "errors": {
+        "unauthorized": "Please sign in to your doctor account again.",
+        "forbidden": "You do not have permission to perform this action.",
+        "invalidInput": "The submitted data is invalid.",
+        "notFound": "Appointment or payment not found.",
+        "invalidTransition": "Status transition is not allowed.",
+        "alreadyPaid": "This appointment has already been marked as paid.",
+        "notBillable": "This appointment is not in a billable status.",
+        "invalidAmount": "Please enter a valid payment amount.",
+        "alreadyExists": "This payment already exists.",
+        "recordAlreadyExists": "A medical record already exists for this appointment.",
+        "patientNotFound": "Patient not found.",
+        "ruleViolated": "This payment was refunded and cannot be modified.",
+        "saveFailed": "Could not record payment. Please try again."
+      }
     },
-    "errors": {
-      "invalidFee": "Please enter a valid consultation fee.",
-      "specialtyRequired": "Specialty is required.",
-      "unauthorized": "You are not authorized to update settings.",
-      "saveFailed": "Could not save settings. Please try again."
+    "settings": {
+      "title": "Profile Settings",
+      "subtitle": "Update your consultation fee, specialty, bio, and availability.",
+      "readOnlyProfile": "Doctor profile",
+      "form": {
+        "title": "Practice details",
+        "subtitle": "These details appear on your public doctor profile.",
+        "fee": "Consultation fee (AFN)",
+        "feeHint": "Used as the default amount when recording payments.",
+        "activeStatus": "Availability",
+        "active": "Accepting appointments",
+        "inactive": "Not accepting appointments",
+        "specialty": "Specialty (Dari/Persian)",
+        "specialtyEn": "Specialty (English)",
+        "bio": "Bio (Dari/Persian)",
+        "bioPlaceholder": "Write a short professional bio for patients...",
+        "bioEn": "Bio (English)",
+        "bioEnPlaceholder": "English version of your professional bio...",
+        "save": "Save changes",
+        "success": "Settings updated successfully."
+      },
+      "errors": {
+        "invalidFee": "Please enter a valid consultation fee.",
+        "specialtyRequired": "Specialty is required.",
+        "unauthorized": "You are not authorized to update settings.",
+        "saveFailed": "Could not save settings. Please try again."
+      }
+    },
+    "error": {
+      "title": "Something went wrong",
+      "description": "We couldn't load this page. Please try again.",
+      "retry": "Try again"
     }
   }
-}
 }

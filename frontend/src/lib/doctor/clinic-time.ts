@@ -11,7 +11,7 @@ export const CLINIC_TZ = "Asia/Kabul";
  * Flip to true ONLY after the analytics RPC has been migrated to accept `p_tz`
  * (see the Phase 3 note about get_doctor_analytics). While false the app calls the RPC exactly as before.
  */
-export const ANALYTICS_RPC_ACCEPTS_TZ = false;
+export const ANALYTICS_RPC_ACCEPTS_TZ = true;
 
 export const intlLocale = (locale: string) => (locale === "fa" ? "fa-AF" : "en-US");
 

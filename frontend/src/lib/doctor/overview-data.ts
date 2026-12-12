@@ -39,7 +39,7 @@ const analyticsSchema = z.object({
 /** runtime-validates the RPC result instead of a blind `as DoctorAnalyticsData` */
 export function parseAnalytics(raw: unknown, range: AnalyticsRange): DoctorAnalyticsData | null {
   const parsed = analyticsSchema.safeParse(raw);
-  if (!parsed.success) { console.error("get_doctor_analytics: unexpected shape", parsed.error.issues[0]); return null; }
+  if (!parsed.success) { console.warn("get_doctor_analytics: unexpected shape", parsed.error.issues[0]); return null; }
   return { range, kpis: parsed.data.kpis, series: parsed.data.series };
 }
 
@@ -101,7 +101,8 @@ export async function fetchOverviewData(
   ]);
 
   const failed: OverviewPart[] = [];
-  const log = (part: string, e: { code?: string; message?: string }) => console.error(`overview/${part}:`, e.code, e.message);
+  // handled failures (the UI shows a retry banner) -> warn, so the Next.js dev error overlay stays quiet
+  const log = (part: string, e: { code?: string; message?: string }) => console.warn(`overview/${part}:`, e.code, e.message);
 
   let analytics: DoctorAnalyticsData | null = null;
   if (analyticsRes.error) { log("analytics", analyticsRes.error); failed.push("analytics"); }
