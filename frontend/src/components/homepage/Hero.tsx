@@ -1,323 +1,348 @@
 "use client";
 
+import { useState } from "react";
 import {
   ArrowRight,
+  Bed,
+  CalendarDays,
+  ChevronRight,
   HeartPulse,
+  Hospital,
+  Phone,
+  Play,
+  ShieldPlus,
   Stethoscope,
+  Trophy,
   Users,
-  ShieldCheck,
+  X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/routing";
 import { useLanguage } from "../layout/LanguageContext";
 import { useAuth } from "@/components/layout/AuthContext";
 
+/**
+ * Desktop/laptop (>= lg): frontend/public/images/homepage/lifecare-background.png
+ * Mobile/tablet (< lg):   frontend/public/images/homepage/hero-mobile.webp
+ * In RTL (Persian) the desktop photo is mirrored so the doctor stays on the
+ * opposite side of the text. Set MIRROR_IN_RTL to false to disable that.
+ */
 const IMAGES = {
-  bear: "/images/homepage/hero-bear.webp",
-  bgDesktop: "/images/homepage/hero-bg-desktop.webp",
-  bgMobile: "/images/homepage/hero-bg-mobile.webp",
+  desktop: "/images/homepage/lifecare-background.png",
+  mobile: "/images/homepage/hero-mobile.webp",
 };
+const MIRROR_IN_RTL = true;
+
+const PHONE_HREF = "tel:+15551234567";
+const PHONE_LABEL = "+1 (555) 123-4567";
 
 const data = {
   en: {
-    eyebrow: "MODERN & COMPASSIONATE CARE",
-    title: "Complete Healthcare for Every Stage of Life",
-    subtitle:
-      "Personalized care, expert doctors, and modern facilities to keep you and your loved ones healthy and confident.",
+    badge: "Your Health, Our Priority",
+    titleLine1: "Advanced Healthcare",
+    titlePre: "for a ",
+    titleHighlight: "Healthier",
+    titlePost: " Tomorrow",
+    description:
+      "Modern facilities, expert doctors, and compassionate care for you and your family.",
+    services: ["Expert Doctors", "Modern Facilities", "24/7 Emergency", "Comprehensive Care"],
     cta: "Book an Appointment",
-    badge: "Patient-Focused Care",
-    pills: ["Preventive Care", "Specialized Treatment", "Family Healthcare"],
-    bearAlt:
-      "A friendly teddy-bear doctor in a white coat, goggles and stethoscope",
+    watch: "Watch Video",
+    videoMissing: "The hospital introduction video has not been added yet.",
+    close: "Close",
+    stats: [
+      { value: "50K+", label: "Happy Patients" },
+      { value: "25+", label: "Years of Experience" },
+      { value: "15+", label: "Specialized Departments" },
+    ],
+    emergency: "Emergency Call",
+    imageAlt:
+      "Friendly doctor in a white coat and navy scrubs standing in front of a modern glass hospital",
   },
   fa: {
-    eyebrow: "مراقبت مدرن و مهربانانه",
-    title: "مراقبت کامل صحی در هر مرحله زندگی",
-    subtitle:
-      "مراقبت شخصی، داکتران متخصص و امکانات مدرن برای سلامتی و آرامش شما و عزیزانتان.",
+    badge: "سلامتی شما، اولویت ماست",
+    titleLine1: "مراقبت پیشرفته صحی",
+    titlePre: "برای فردایی ",
+    titleHighlight: "سالم‌تر",
+    titlePost: "",
+    description:
+      "امکانات مدرن، داکتران متخصص و مراقبت مهربانانه برای شما و خانواده‌تان.",
+    services: ["داکتران متخصص", "امکانات مدرن", "خدمات عاجل ۲۴/۷", "مراقبت جامع"],
     cta: "رزرو نوبت",
-    badge: "مراقبت بیمارمحور",
-    pills: ["مراقبت پیشگیرانه", "درمان تخصصی", "صحت خانواده"],
-    bearAlt: "داکتر خرس مهربان با روپوش سفید و عینک",
+    watch: "تماشای ویدیو",
+    videoMissing: "ویدیوی معرفی شفاخانه هنوز اضافه نشده است.",
+    close: "بستن",
+    stats: [
+      { value: "۵۰ هزار+", label: "مریض راضی" },
+      { value: "۲۵+", label: "سال تجربه" },
+      { value: "۱۵+", label: "بخش تخصصی" },
+    ],
+    emergency: "تماس عاجل",
+    imageAlt: "داکتر مهربان با روپوش سفید در مقابل ساختمان مدرن شفاخانه",
   },
 };
 
-const icons = [HeartPulse, Stethoscope, Users];
+const serviceIcons = [Stethoscope, Bed, ShieldPlus, HeartPulse];
+const statIcons = [Users, Trophy, Hospital];
 
-// ذرات نورانی معلق (موقعیت، اندازه، تأخیر، مدت)
-const PARTICLES = [
-  { l: "6%", t: "16%", s: 10, d: 0, u: 9 },
-  { l: "18%", t: "62%", s: 6, d: 1.2, u: 11 },
-  { l: "34%", t: "10%", s: 8, d: 0.6, u: 10 },
-  { l: "52%", t: "26%", s: 5, d: 2.1, u: 12 },
-  { l: "70%", t: "12%", s: 9, d: 1.6, u: 9 },
-  { l: "86%", t: "44%", s: 7, d: 0.3, u: 13 },
-  { l: "92%", t: "78%", s: 5, d: 2.6, u: 10 },
-  { l: "44%", t: "70%", s: 6, d: 1.9, u: 11 },
-];
+type HeroProps = {
+  /** Optional embeddable video URL (e.g. https://www.youtube.com/embed/xxxx). */
+  videoUrl?: string;
+};
 
-// مسیر نوار قلب تزئینی
-const ECG_PATH =
-  "M0 54 H150 L164 44 L178 54 L200 54 L212 22 L230 80 L248 42 L262 54 " +
-  "H520 L534 44 L548 54 L570 54 L582 22 L600 80 L618 42 L632 54 " +
-  "H890 L904 44 L918 54 L940 54 L952 22 L970 80 L988 42 L1002 54 H1200";
-
-export default function Hero() {
+export default function Hero({ videoUrl }: HeroProps) {
   const { language } = useLanguage();
   const router = useRouter();
-  // bookingHref: لاگین نباشد → /login ، لاگین باشد → داشبورد مناسب نقش و وضعیت پروفایل
+  // Not logged in -> /login, logged in -> the dashboard matching role/profile state
   const { bookingHref, isLoading } = useAuth();
   const t = data[language];
 
+  const [videoOpen, setVideoOpen] = useState(false);
+
   const handleBooking = () => {
-    if (isLoading) return; // تا مشخص شدن وضعیت لاگین، مسیر اشتباه نرود
+    if (isLoading) return; // avoid routing to the wrong place before auth resolves
     router.push(bookingHref);
   };
 
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-br from-sky-400 via-[#1a8cf0] to-blue-600 text-white">
+    <section
+      id="home"
+      aria-labelledby="hero-heading"
+      className="relative isolate flex min-h-[760px] flex-col overflow-hidden bg-[#eef5ff] text-[#0a1f5c] sm:min-h-[820px] lg:min-h-[max(860px,56.25vw)]"
+    >
       <style>{`
-        @keyframes hero-in {
-          from { opacity: 0; transform: translateY(26px); }
+        @keyframes lc-in {
+          from { opacity: 0; transform: translateY(24px); }
           to   { opacity: 1; transform: translateY(0); }
         }
-        @keyframes hero-drift {
-          0%, 100% { transform: translate(0, 0); opacity: 0.35; }
-          50%      { transform: translate(14px, -26px); opacity: 0.9; }
-        }
-        @keyframes hero-float {
+        @keyframes lc-float {
           0%, 100% { transform: translateY(0); }
-          50%      { transform: translateY(-12px); }
+          50%      { transform: translateY(-8px); }
         }
-        @keyframes hero-breathe {
-          0%, 100% { scale: 1; }
-          50%      { scale: 1.025; }
-        }
-        @keyframes hero-glow {
-          0%, 100% { opacity: 0.55; }
-          50%      { opacity: 0.95; }
-        }
-        @keyframes hero-sweep {
-          from { -webkit-mask-position: -100% 0; mask-position: -100% 0; }
-          to   { -webkit-mask-position: 200% 0;  mask-position: 200% 0; }
-        }
-        @keyframes hero-ping {
+        @keyframes lc-ping {
           0%   { transform: scale(0.9); opacity: 0.7; }
-          100% { transform: scale(1.9); opacity: 0; }
+          100% { transform: scale(2.2); opacity: 0; }
         }
-        .hero-in      { animation: hero-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-        .hero-drift   { animation: hero-drift 10s ease-in-out infinite; }
-        .hero-float   { animation: hero-float 6s ease-in-out infinite; }
-        .hero-breathe { transform-origin: 50% 100%; animation: hero-breathe 5s ease-in-out infinite; }
-        .hero-glow    { animation: hero-glow 5s ease-in-out infinite; }
-        .hero-ping    { animation: hero-ping 2.4s ease-out infinite; }
-        .hero-ecg-pulse {
-          -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.25) 55%, #000 92%, transparent 100%);
-          mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.25) 55%, #000 92%, transparent 100%);
-          -webkit-mask-size: 35% 100%;
-          mask-size: 35% 100%;
-          -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-          animation: hero-sweep 4s linear infinite;
+        @keyframes lc-shine {
+          from { transform: translateX(-120%) skewX(-12deg); }
+          to   { transform: translateX(320%) skewX(-12deg); }
         }
+        .lc-in    { animation: lc-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+        .lc-float { animation: lc-float 6s ease-in-out infinite; }
+        .lc-ping  { animation: lc-ping 2.2s ease-out infinite; }
+        .lc-cta:hover .lc-shine { animation: lc-shine 0.9s ease-out; }
         @media (prefers-reduced-motion: reduce) {
-          .hero-in, .hero-drift, .hero-float, .hero-breathe, .hero-glow,
-          .hero-ping, .hero-ecg-pulse { animation: none; }
-          .hero-ecg-pulse { -webkit-mask-image: none; mask-image: none; }
+          .lc-in, .lc-float, .lc-ping, .lc-cta:hover .lc-shine { animation: none; }
         }
       `}</style>
 
-      {/* 1) پس‌زمینه ابری: موبایل و دسکتاپ جدا */}
+      {/* Background photo: mobile image by default, desktop image from lg up */}
       <picture>
-        <source media="(min-width: 768px)" srcSet={IMAGES.bgDesktop} />
+        <source media="(min-width: 1024px)" srcSet={IMAGES.desktop} />
         <img
-          src={IMAGES.bgMobile}
-          alt=""
-          aria-hidden="true"
+          src={IMAGES.mobile}
+          alt={t.imageAlt}
           fetchPriority="high"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-bottom ltr:md:-scale-x-100"
+          className={`absolute inset-0 -z-20 h-full w-full object-cover object-bottom lg:object-center ${
+            MIRROR_IN_RTL ? "rtl:lg:-scale-x-100" : ""
+          }`}
         />
       </picture>
 
-      {/* پوشش رنگی ملایم برای عمق */}
+      {/* Readability overlays: white fade behind the text, softer on desktop */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-20 bg-gradient-to-t from-blue-700/35 via-transparent to-sky-300/20"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/95 via-white/70 via-45% to-transparent lg:bg-gradient-to-r lg:from-white/70 lg:via-white/15 lg:via-45% lg:to-transparent rtl:lg:bg-gradient-to-l"
       />
 
-      {/* ذرات نورانی معلق */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        {PARTICLES.map((p, i) => (
-          <span
-            key={i}
-            className="hero-drift absolute rounded-full bg-white/70 blur-[1.5px]"
-            style={{
-              left: p.l,
-              top: p.t,
-              width: p.s,
-              height: p.s,
-              animationDelay: `${p.d}s`,
-              animationDuration: `${p.u}s`,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* نوار قلب تزئینی (چپ به راست، مستقل از RTL) */}
-      <div
-        dir="ltr"
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[56%] -z-10 hidden h-20 md:block"
-      >
-        <svg
-          viewBox="0 0 1200 90"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full"
-          fill="none"
-        >
-          <path
-            d={ECG_PATH}
-            stroke="rgba(255,255,255,0.22)"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <div
-          className="hero-ecg-pulse absolute inset-0"
-          style={{
-            filter:
-              "drop-shadow(0 0 6px rgba(255,255,255,0.95)) drop-shadow(0 0 14px rgba(186,230,253,0.85))",
-          }}
-        >
-          <svg
-            viewBox="0 0 1200 90"
-            preserveAspectRatio="none"
-            className="h-full w-full"
-            fill="none"
-          >
-            <path
-              d={ECG_PATH}
-              stroke="#ffffff"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-        </div>
-      </div>
-
-      {/* هاله‌ی نور پشت خرسک */}
-      <div
-        aria-hidden
-        className="hero-glow pointer-events-none absolute bottom-[4%] start-1/2 -z-10 size-[340px] -translate-x-1/2 rounded-full bg-white/45 blur-[90px] rtl:translate-x-1/2 md:start-[60%] md:size-[620px]"
-      />
-
-      {/* 2) خرسک PNG شفاف (تنفس آرام با ویژگی scale تا با وسط‌چین‌سازی تداخل نکند) */}
-      <img
-        src={IMAGES.bear}
-        alt={t.bearAlt}
-        fetchPriority="high"
-        className="hero-breathe pointer-events-none absolute bottom-0 start-1/2 -z-10 h-[300px] w-auto max-w-none -translate-x-1/2 object-contain object-bottom drop-shadow-[0_24px_40px_rgba(8,30,100,0.35)] rtl:translate-x-1/2 md:start-[60%] md:h-[92%]"
-      />
-
-      {/* نشان نبض‌دار شناور کنار خرسک (تزئینی) */}
-      <div
-        aria-hidden
-        className="hero-float pointer-events-none absolute bottom-[200px] end-6 md:bottom-[48%] md:end-[24%]"
-      >
-        <span className="relative grid size-14 place-items-center rounded-2xl border border-white/50 bg-white/25 text-white shadow-[0_14px_30px_-10px_rgba(8,30,100,0.6)] backdrop-blur-xl">
-          <span className="hero-ping absolute inset-0 rounded-2xl bg-white/30" />
-          <HeartPulse className="relative size-6" />
-        </span>
-      </div>
-
-      {/* 3) محتوا */}
-      <div className="mx-auto grid min-h-[690px] max-w-[1400px] grid-cols-1 items-start px-6 pt-10 pb-[285px] md:min-h-[590px] md:grid-cols-[1fr_1fr] md:items-center md:py-16 lg:min-h-[640px] lg:grid-cols-[0.95fr_1fr_0.45fr] lg:px-12">
-        <div className="relative max-w-[500px]">
-          <p className="hero-in mb-6 inline-flex items-center gap-3 rounded-full border border-white/40 bg-white/15 py-1.5 pe-4 ps-3 text-[10px] font-bold tracking-[0.14em] shadow-sm backdrop-blur-md">
-            <span className="relative flex size-2">
-              <span className="hero-ping absolute inset-0 rounded-full bg-white" />
-              <span className="relative size-2 rounded-full bg-white" />
+      {/* ===== Main content ===== */}
+      <div className="relative z-10 mx-auto w-full max-w-[1920px] px-5 pt-10 lg:px-20 lg:pb-[150px] lg:pt-[6vw]">
+        <div className="max-w-[760px]">
+          <div className="lc-in mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#12b5a6]/40 bg-[#eaf3ff]/70 px-3.5 py-2 text-[13px] font-semibold backdrop-blur-sm lg:mb-7 lg:text-[14px]">
+            <span className="relative flex size-2.5">
+              <span className="lc-ping absolute inset-0 rounded-full bg-emerald-400" />
+              <span className="relative size-2.5 rounded-full bg-emerald-500" />
             </span>
-            {t.eyebrow}
-          </p>
+            {t.badge}
+          </div>
 
           <h1
-            className="hero-in max-w-[490px] bg-gradient-to-b from-white via-white to-sky-100 bg-clip-text text-[36px] font-extrabold leading-[1.12] tracking-tight text-transparent drop-shadow-[0_6px_18px_rgba(8,30,100,0.25)] sm:text-[54px] lg:text-[60px]"
-            style={{ animationDelay: "120ms" }}
+            id="hero-heading"
+            className="lc-in text-[38px] font-extrabold leading-[1.15] tracking-tight sm:text-[54px] lg:text-[clamp(48px,4.7vw,84px)] lg:leading-[1.12]"
+            style={{ animationDelay: "100ms" }}
           >
-            {t.title}
+            {t.titleLine1}
+            <br />
+            {t.titlePre}
+            <span className="text-[#1255e6]">{t.titleHighlight}</span>
+            {t.titlePost}
           </h1>
 
           <p
-            className="hero-in mt-6 max-w-[380px] border-s-2 border-white/50 ps-4 text-sm leading-7 text-white/90"
-            style={{ animationDelay: "240ms" }}
+            className="lc-in mt-5 max-w-[560px] text-[16px] font-medium leading-relaxed text-[#0a1f5c]/90 lg:mt-7 lg:text-[clamp(18px,1.6vw,26px)]"
+            style={{ animationDelay: "200ms" }}
           >
-            {t.subtitle}
+            {t.description}
           </p>
 
-          <div className="hero-in" style={{ animationDelay: "360ms" }}>
-            <Button
-              className="group relative mt-8 inline-flex h-14 items-center gap-5 overflow-hidden rounded-full bg-white ps-7 pe-2 text-xs font-bold text-slate-900 shadow-[0_18px_36px_-12px_rgba(8,30,100,0.7)] transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_44px_-12px_rgba(8,30,100,0.8)] disabled:cursor-wait disabled:opacity-70"
+          {/* Service cards */}
+          <div
+            className="lc-in mt-7 hidden max-w-[640px] grid-cols-2 gap-3 sm:grid-cols-4 lg:mt-9 lg:grid lg:max-w-[700px] lg:gap-4"
+            style={{ animationDelay: "300ms" }}
+            aria-label="Healthcare highlights"
+          >
+            {t.services.map((title, i) => {
+              const Icon = serviceIcons[i];
+              return (
+                <div
+                  key={title}
+                  className="flex flex-col items-center justify-center rounded-[24px] border border-white/70 bg-white/60 px-3 py-4 text-center shadow-[0_14px_30px_-18px_rgba(18,85,230,0.45)] backdrop-blur-md transition-transform duration-300 hover:-translate-y-1.5"
+                >
+                  <span className="mb-1.5 flex size-12 items-center justify-center rounded-full bg-[#eaf3ff] text-[#1255e6]">
+                    <Icon className="size-[28px]" strokeWidth={2.2} />
+                  </span>
+                  <span className="text-[14px] font-semibold leading-[1.25] lg:text-[16px]">{title}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* CTAs */}
+          <div
+            className="lc-in mt-7 hidden flex-wrap items-center gap-x-7 gap-y-4 lg:mt-9 lg:flex"
+            style={{ animationDelay: "400ms" }}
+          >
+            <button
+              type="button"
               onClick={handleBooking}
               disabled={isLoading}
+              className="lc-cta group relative flex items-center justify-center gap-2.5 overflow-hidden rounded-full bg-gradient-to-b from-[#1a63f0] to-[#0f47d6] px-6 py-4 text-[14px] font-semibold text-white shadow-[0_18px_34px_-12px_rgba(18,85,230,0.85)] transition-all duration-300 hover:-translate-y-1 disabled:cursor-wait disabled:opacity-70"
             >
-              {/* درخشش عبوری */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-sky-200/70 transition-all duration-700 group-hover:left-[150%]"
+                className="lc-shine pointer-events-none absolute inset-y-0 -start-1/2 w-1/3 bg-white/30"
               />
+              <CalendarDays className="relative size-[21px]" />
               <span className="relative">{t.cta}</span>
-              <span className="relative grid size-10 place-items-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-[0_8px_18px_-4px] shadow-primary/70 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
-                <ArrowRight className="size-4 rtl:rotate-180" />
-              </span>
-            </Button>
+              <ArrowRight className="relative ms-1 size-5 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+            </button>
 
-            <div className="mt-5 flex w-fit items-center gap-2 rounded-full border border-white/25 bg-blue-700/30 px-3.5 py-1.5 text-[11px] text-white shadow-sm backdrop-blur-md">
-              <ShieldCheck className="size-4" />
-              {t.badge}
-            </div>
+            <button
+              type="button"
+              onClick={() => setVideoOpen(true)}
+              className="group flex items-center gap-3 text-[13px] font-bold"
+            >
+              <span className="relative flex size-12 items-center justify-center rounded-full border-2 border-[#1255e6]/25 bg-white text-[#1255e6] shadow-md transition-transform duration-300 group-hover:scale-110">
+                <span className="lc-ping absolute inset-0 rounded-full border border-[#1255e6]/30" />
+                <Play className="relative size-[22px] rtl:-scale-x-100" fill="currentColor" />
+              </span>
+              {t.watch}
+            </button>
           </div>
         </div>
-
-        {/* ستون وسط: جای خرسک */}
-        <div aria-hidden="true" />
-
-        {/* کارت‌های شیشه‌ای (فقط دسکتاپ بزرگ) */}
-        <div className="hidden space-y-4 lg:block">
-          {t.pills.map((pill, i) => {
-            const Icon = icons[i] ?? HeartPulse;
-            return (
-              <div
-                key={pill}
-                className="hero-in"
-                style={{ animationDelay: `${480 + i * 130}ms` }}
-              >
-                {/* لایه‌ی شناور جدا از لایه‌ی هاور، تا transformها تداخل نکنند */}
-                <div
-                  className="hero-float"
-                  style={{ animationDelay: `${i * 0.9}s` }}
-                >
-                  <div className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-white/50 bg-white/30 px-4 py-4 text-slate-900 shadow-[0_14px_30px_-14px_rgba(8,30,100,0.55)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:border-white hover:bg-white/60 hover:shadow-[0_22px_40px_-14px_rgba(8,30,100,0.65)]">
-                    {/* خط رنگی کنار کارت */}
-                    <span
-                      aria-hidden
-                      className="absolute inset-y-0 start-0 w-1 origin-top scale-y-0 bg-gradient-to-b from-primary to-sky-400 transition-transform duration-500 group-hover:scale-y-100"
-                    />
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/90 text-primary shadow-sm transition-all duration-500 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-primary/70 group-hover:text-primary-foreground">
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="text-xs font-bold leading-5">{pill}</span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
       </div>
+
+      {/* Spacer so the doctor stays visible on mobile */}
+      <div className="min-h-[300px] flex-1 sm:min-h-[340px] lg:hidden" aria-hidden />
+
+      {/* Mobile-only booking button, pinned near the bottom */}
+      <div className="lc-in relative z-10 px-5 pb-8 lg:hidden" style={{ animationDelay: "300ms" }}>
+        <button
+          type="button"
+          onClick={handleBooking}
+          disabled={isLoading}
+          className="group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-full bg-gradient-to-b from-[#1a63f0] to-[#0f47d6] px-6 py-4 text-[15px] font-semibold text-white shadow-[0_18px_34px_-12px_rgba(18,85,230,0.85)] transition-transform active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 sm:mx-auto sm:max-w-[420px]"
+        >
+          <CalendarDays className="size-5" />
+          <span>{t.cta}</span>
+          <ArrowRight className="ms-1 size-5 rtl:rotate-180" />
+        </button>
+      </div>
+
+      {/* ===== Statistics bar ===== */}
+      <div
+        className="lc-in relative z-10 mx-5 mb-4 hidden grid-cols-3 gap-2 rounded-[32px] bg-white/90 px-3 py-4 shadow-[0_20px_50px_-20px_rgba(10,31,92,0.45)] backdrop-blur-xl sm:px-6 lg:absolute lg:bottom-6 lg:start-6 lg:mx-0 lg:mb-0 lg:grid lg:w-[calc(100%-3rem)] lg:gap-0 lg:rounded-full lg:px-8 lg:py-4 xl:bottom-[4%] xl:start-[2.4%] xl:w-[50%]"
+        style={{ animationDelay: "550ms" }}
+        aria-label="Hospital statistics"
+      >
+        {t.stats.map(({ value, label }, i) => {
+          const Icon = statIcons[i];
+          return (
+            <div
+              key={label}
+              className={`flex flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2.5 sm:text-start lg:justify-center ${
+                i > 0 ? "border-s border-[#1255e6]/15 ps-2 sm:ps-0 lg:ps-4" : ""
+              }`}
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#eaf3ff] text-[#1255e6] lg:size-12">
+                <Icon className="size-[22px] lg:size-[27px]" strokeWidth={2.4} />
+              </span>
+              <div>
+                <strong className="block text-[17px] font-extrabold leading-tight tracking-tight lg:text-[23px]">
+                  {value}
+                </strong>
+                <span className="block text-[10px] font-medium leading-tight lg:text-[11.5px]">{label}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ===== Emergency card ===== */}
+      <a
+        href={PHONE_HREF}
+        aria-label={`${t.emergency} ${PHONE_LABEL}`}
+        className="lc-in lc-float relative z-10 mx-5 mb-5 hidden items-center justify-between gap-3 rounded-full bg-white px-4 py-3 shadow-[0_20px_50px_-18px_rgba(10,31,92,0.55)] transition-transform hover:-translate-y-1 lg:absolute lg:bottom-[110px] lg:end-6 lg:mx-0 lg:mb-0 lg:flex lg:justify-start xl:bottom-[4%] xl:end-[2.4%]"
+        style={{ animationDelay: "650ms" }}
+      >
+        <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-[#eaf3ff] text-[#1255e6]">
+          <span className="lc-ping absolute inset-0 rounded-full bg-[#1255e6]/20" />
+          <Phone className="relative size-[24px]" fill="currentColor" />
+        </span>
+        <span className="flex-1 lg:flex-none">
+          <span className="block text-[12px] font-medium">{t.emergency}</span>
+          <strong dir="ltr" className="block text-start text-[17px] font-extrabold tracking-tight rtl:text-end">
+            {PHONE_LABEL}
+          </strong>
+        </span>
+        <span className="ms-1 flex size-9 shrink-0 items-center justify-center rounded-full bg-[#1255e6] text-white">
+          <ChevronRight className="size-[22px] rtl:rotate-180" />
+        </span>
+      </a>
+
+      {/* ===== Video modal ===== */}
+      {videoOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a1f5c]/70 p-4 backdrop-blur-sm"
+          onClick={() => setVideoOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-white p-2 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              aria-label={t.close}
+              onClick={() => setVideoOpen(false)}
+              className="absolute end-3 top-3 z-10 rounded-full bg-white/90 p-1.5 shadow hover:bg-[#eaf3ff]"
+            >
+              <X className="size-5" />
+            </button>
+            {videoUrl ? (
+              <iframe
+                src={videoUrl}
+                title={t.watch}
+                className="aspect-video w-full rounded-xl"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <p className="px-6 py-16 text-center text-sm font-semibold">{t.videoMissing}</p>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
