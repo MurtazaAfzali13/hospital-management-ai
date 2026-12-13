@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--background);
@@ -163,5 +163,92 @@
   button,
   a {
     -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Doctor Dashboard skeleton shimmer system */
+@keyframes dds-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes dds-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dds-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(18px, -14px);
+  }
+}
+
+.dds-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.dds-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(16, 185, 129, 0.18),
+    transparent
+  );
+  animation: dds-shimmer 1.8s ease-in-out infinite;
+}
+
+.dark .dds-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(52, 211, 153, 0.14),
+    transparent
+  );
+}
+
+.dds-shimmer-light::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+}
+
+[dir="rtl"] .dds-shimmer::after {
+  animation-direction: reverse;
+}
+
+.dds-in {
+  animation: dds-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dds-drift {
+  animation: dds-drift 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dds-shimmer::after,
+  .dds-in,
+  .dds-drift {
+    animation: none !important;
   }
 }
