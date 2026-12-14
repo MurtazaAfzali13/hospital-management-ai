@@ -23,18 +23,11 @@ import {
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/components/layout/AuthContext';
 
-/* ──────────────────────────────────────────────────────────────
- * Design tokens (light / dark)
- * ──────────────────────────────────────────────────────────────
- * Light : سطح سفید + زمینه‌ی teal بسیار کم‌رنگ، متن slate-900
- * Dark  : سطوح slate-900/950 با حاشیه‌ی white/10، تأکید روی teal-300
- * هویت اصلی صفحه: «نوار قلب» (ECG) — هیرو با یک‌بار رسم شدن، CTA با پالس دائمی
- * ────────────────────────────────────────────────────────────── */
+
 
 const VALUE_ICONS: LucideIcon[] = [HeartHandshake, ShieldCheck, Sparkles, HeartPulse];
 const FACILITY_ICONS: LucideIcon[] = [Stethoscope, ScanLine, Microscope];
 
-// مسیر نوار قلب (۳ ضربان) در viewBox ‏1200×90
 const ECG_PATH =
   'M0 54 H150 L164 44 L178 54 L200 54 L212 22 L230 80 L248 42 L262 54 ' +
   'H520 L534 44 L548 54 L570 54 L582 22 L600 80 L618 42 L632 54 ' +
@@ -85,7 +78,6 @@ function DirectionArrow() {
   return <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />;
 }
 
-/** باز و بسته شدن نرم (بدون ارتفاع ثابت) */
 function Collapse({ open, id, children }: { open: boolean; id: string; children: ReactNode }) {
   return (
     <div

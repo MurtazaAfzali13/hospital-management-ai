@@ -16,7 +16,7 @@ import { useAuth } from "@/components/layout/AuthContext";
 
 const data = {
   en: {
-    eye: "WHY CHOOSE CAREWELL",
+    eye: "WHY CHOOSE WATAN",
     title: "Care You Can Trust",
     items: [
       "Experienced Medical Team",
@@ -35,7 +35,7 @@ const data = {
     image: "/images/homepage/health-6.webp",
   },
   fa: {
-    eye: "چرا کیرول را انتخاب کنید",
+    eye: "چرا وطن را انتخاب کنید",
     title: "مراقبت قابل اعتماد",
     items: [
       "تیم طبی باتجربه",

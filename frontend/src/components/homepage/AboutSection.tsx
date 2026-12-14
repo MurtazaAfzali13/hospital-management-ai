@@ -19,7 +19,7 @@ const data = {
     sub: "We combine medical expertise with a personal touch — delivering thoughtful, high-quality care in a welcoming environment.",
     cta: "Learn More",
     trust:
-      "CareWell is a patient-focused healthcare provider committed to accessible, high-quality care.",
+      "Watan Hospital is a patient-focused healthcare provider committed to accessible, high-quality care.",
     stats: ["Happy Patients", "Years of Experience", "Patient Satisfaction"],
     images: ["/images/homepage/health-4.webp", "/images/homepage/health-5.webp"],
   },
@@ -29,7 +29,7 @@ const data = {
     sub: "تخصص طبی و توجه شخصی را کنار هم می‌آوریم تا مراقبت باکیفیت را در محیطی آرام ارائه کنیم.",
     cta: "بیشتر بدانید",
     trust:
-      "شفاخانه کیرول متعهد به مراقبت باکیفیت، قابل دسترس و بیمارمحور است.",
+      "شفاخانه وطن متعهد به مراقبت باکیفیت، قابل دسترس و بیمارمحور است.",
     stats: ["بیماران راضی", "سال تجربه", "رضایت بیماران"],
     images: ["/images/homepage/health-4.webp", "/images/homepage/health-5.webp"],
   },

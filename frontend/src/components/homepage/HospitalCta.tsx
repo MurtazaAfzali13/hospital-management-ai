@@ -6,14 +6,14 @@ import { useAuth } from "../layout/AuthContext";
 
 const data = {
   en: {
-    title: "Modern Healthcare, Seamlessly Connected at CareWell",
+    title: "Modern Healthcare, Seamlessly Connected at Watan Hospital",
     sub: "Book appointments with our verified specialists online, track your visit status in real time, and access your medical notes securely — all in one place.",
     primaryGuest: "Book an Appointment",
     primaryLoggedIn: "Go to My Dashboard",
     secondary: "Doctor & Staff Sign In",
   },
   fa: {
-    title: "خدمات صحی مدرن و یکپارچه در شفاخانه کیرول",
+    title: "خدمات صحی مدرن و یکپارچه در شفاخانه وطن",
     sub: "با داکتران متخصص ما به‌صورت آنلاین نوبت بگیرید، وضعیت ویزیت خود را زنده پیگیری کنید و به یادداشت‌های طبی خود به‌صورت امن دسترسی داشته باشید.",
     primaryGuest: "رزرو نوبت آنلاین",
     primaryLoggedIn: "ورود به داشبورد من",

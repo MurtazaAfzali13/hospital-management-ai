@@ -14,7 +14,7 @@ import { useAuth } from "../layout/AuthContext";
 
 const data = {
   en: {
-    eye: "CAREWELL CLINIC",
+    eye: "WATAN HOSPITAL",
     title: "Book Your Healthcare Appointment Today",
     sub: "Your next step toward better health starts with a conversation. Choose your specialist and reserve your slot in seconds.",
     cta: "Book an Appointment",
@@ -27,7 +27,7 @@ const data = {
     },
   },
   fa: {
-    eye: "شفاخانه کیرول",
+    eye: "شفاخانه وطن",
     title: "همین امروز نوبت صحی خود را رزرو کنید",
     sub: "قدم بعدی به سوی سلامتی با یک گفتگو آغاز می‌شود. داکتر متخصص خود را انتخاب کنید و در چند ثانیه نوبت بگیرید.",
     cta: "رزرو نوبت آنلاین",
