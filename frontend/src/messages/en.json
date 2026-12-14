@@ -120,7 +120,7 @@
     "story": {
       "eyebrow": "Rooted in care",
       "title": "Our Story",
-      "description": "Great healthcare starts with a simple belief: every person deserves to feel seen, heard, and cared for. At CareWell, we bring together experienced specialists and modern facilities to make that belief a reality — with thoughtful, patient-centered care at every step of your journey.",
+      "description": "Great healthcare starts with a simple belief: every person deserves to feel seen, heard, and cared for. At Watan, we bring together experienced specialists and modern facilities to make that belief a reality — with thoughtful, patient-centered care at every step of your journey.",
       "cta": "See Our Values"
     },
     "purpose": {
@@ -130,7 +130,7 @@
       "missionDesc": "To deliver compassionate, high-quality care through clinical expertise, modern innovation, and a genuine commitment to the people and communities we serve."
     },
     "values": {
-      "eyebrow": "The heart of CareWell",
+      "eyebrow": "The heart of Watan",
       "title": "Our Core Values",
       "subtitle": "More than principles on a page — these are the promises we bring to every patient, every day.",
       "stats": [
@@ -205,15 +205,15 @@
       "subtitle": "A little clarity, for a little more peace of mind.",
       "items": [
         {
-          "question": "What medical services does CareWell offer?",
-          "answer": "CareWell brings together primary care, specialist consultations, diagnostic imaging, laboratory testing, surgical care, and preventive health services."
+          "question": "What medical services does Watan offer?",
+          "answer": "Watan brings together primary care, specialist consultations, diagnostic imaging, laboratory testing, surgical care, and preventive health services."
         },
         {
           "question": "How can I book an appointment online?",
           "answer": "Visit our Doctors page, select your preferred specialist, and schedule your consultation online in less than a minute."
         },
         {
-          "question": "Does CareWell accept health insurance?",
+          "question": "Does Watan accept health insurance?",
           "answer": "Insurance coverage depends on your provider, policy, and treatment. Please confirm your plan with our admissions team before your visit."
         },
         {
@@ -228,7 +228,7 @@
     },
     "cta": {
       "eyebrow": "A healthier tomorrow starts here",
-      "title": "Experience top-quality healthcare at CareWell.",
+      "title": "Experience top-quality healthcare at Watan.",
       "subtitle": "Schedule your appointment today and take the first step towards better health.",
       "button": "Book an Appointment"
     }
