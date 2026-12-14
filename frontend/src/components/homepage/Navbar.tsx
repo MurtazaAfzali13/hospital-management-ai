@@ -13,6 +13,7 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link, useRouter, usePathname } from "@/i18n/routing";
@@ -52,31 +53,14 @@ function HeartLogo() {
 
 // کلید حالت روشن / تاریک
 function ThemeToggle({ locale }: { locale: string }) {
-  const [dark, setDark] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
-  // با تغییر زبان هم تم دوباره اعمال می‌شود
-  useEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem("theme");
-    } catch {}
-    const next = saved
-      ? saved === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.classList.toggle("dark", next);
-    document.documentElement.style.colorScheme = next ? "dark" : "light";
-    setDark(next);
-  }, [locale]);
+  // تا قبل از mount تم معلوم نیست (جلوگیری از خطای hydration)
+  useEffect(() => setMounted(true), []);
 
-  const toggle = () => {
-    const next = !dark;
-    document.documentElement.classList.toggle("dark", next);
-    document.documentElement.style.colorScheme = next ? "dark" : "light";
-    try {
-      localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {}
-    setDark(next);
-  };
+  const dark = mounted && resolvedTheme === "dark";
+  const toggle = () => setTheme(dark ? "light" : "dark");
 
   const label =
     locale === "fa"

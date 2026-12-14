@@ -13,10 +13,23 @@ import { AuthProvider } from "@/components/layout/AuthContext";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { PublicChrome } from "@/components/layout/PublicChrome";
 
-export const metadata: Metadata = {
-  title: "CareWell — Hospital Management System",
-  description: "Bilingual Hospital Management System",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const isFa = locale === "fa";
+
+  return {
+    title: isFa
+      ? "شفاخانه وطن — سیستم مدیریت شفاخانه"
+      : "Watan Hospital — Hospital Management System",
+    description: isFa
+      ? "سیستم دوزبانهٔ مدیریت شفاخانهٔ وطن"
+      : "Watan Hospital bilingual management system",
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
