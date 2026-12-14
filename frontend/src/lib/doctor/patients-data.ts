@@ -1,9 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { normalizeSearch, parsePage } from "./search";
+
+export { normalizeSearch, parsePage, MAX_SEARCH_LENGTH } from "./search";
 
 export const PATIENTS_PAGE_SIZE = 12;
-export const MAX_SEARCH_LENGTH = 64;
-const MAX_PAGE = 10_000;
-
 export interface DoctorPatientListItem {
   id: string;
   full_name: string;
@@ -16,28 +16,6 @@ export interface DoctorPatientListItem {
   lastVisit: string | null;          // newest COMPLETED visit (null = none yet)
 }
 export interface PatientsPage { items: DoctorPatientListItem[]; total: number; page: number; pageCount: number; query: string }
-
-const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
-const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-
-/**
- * Same normalisation the database view applies to `search_text` (Persian/Arabic digits -> 0-9, Arabic ي/ك -> ی/ک, lower-case),
- * plus: whitespace collapsed, LIKE wildcards removed, length capped. Used for the query AND for the input box.
- */
-export function normalizeSearch(raw: unknown): string {
-  if (typeof raw !== "string") return "";
-  let s = raw.normalize("NFKC").toLowerCase();
-  s = s.replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)))
-       .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
-       .replace(/ي/g, "ی").replace(/ك/g, "ک");
-  s = s.replace(/[%_\\*,()"']/g, " ").replace(/\s+/g, " ").trim();
-  return s.slice(0, MAX_SEARCH_LENGTH);
-}
-
-export function parsePage(raw: unknown): number {
-  const n = typeof raw === "string" && /^\d{1,5}$/.test(raw) ? Number(raw) : 1;
-  return Math.min(Math.max(n, 1), MAX_PAGE);
-}
 
 const COLUMNS = "id, full_name, full_name_en, phone, age, gender, avatar_url, total_visits, last_visit";
 

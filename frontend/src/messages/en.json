@@ -515,6 +515,14 @@
       "recordPayment": "Record Payment",
       "empty": "No appointments found for this filter.",
       "emptyHint": "Try changing the date or status filter.",
+      "refunded": "Refunded",
+      "totalCount": "{count} appointments",
+      "pagination": {
+        "label": "Pagination",
+        "previous": "Previous",
+        "next": "Next",
+        "pageOf": "Page {page} of {count}"
+      },
       "filters": {
         "today": "Today",
         "upcoming": "Upcoming",
@@ -648,6 +656,13 @@
       "empty": "No transactions match this filter.",
       "markPaid": "Mark as Paid",
       "paidBadge": "Paid",
+      "totalCount": "{count} records",
+      "pagination": {
+        "label": "Pagination",
+        "previous": "Previous",
+        "next": "Next",
+        "pageOf": "Page {page} of {count}"
+      },
       "kpi": {
         "totalPaid": "Total Paid",
         "unpaid": "Pending / Unpaid",

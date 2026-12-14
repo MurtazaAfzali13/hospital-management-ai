@@ -1,29 +1,21 @@
 import React from "react";
 import { requireDoctorPage } from "@/lib/auth/require-doctor-page";
-import { buildEarningRows, type EarningsAppointment } from "@/lib/doctor/earnings-rows";
+import { fetchEarningsPage, parseEarningsQuery } from "@/lib/doctor/earnings-list"
 import { DoctorEarningsClient } from "@/components/doctors/earnings/DoctorEarningsClient";
 
-export default async function DoctorEarningsPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function DoctorEarningsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale } = await params;
-  const { supabase, user, doctor } = await requireDoctorPage(locale);
+  const sp = await searchParams;
+  const { supabase, doctor } = await requireDoctorPage(locale);
 
-  // ONE query (every payment belongs to one of this doctor's appointments, so the separate payments query was redundant)
-  const { data, error } = await supabase
-    .from("appointments")
-    .select(
-      `
-      id, appointment_time, status,
-      patient:profiles!appointments_patient_id_fkey ( full_name, full_name_en, phone ),
-      payment:payments ( id, amount, status, paid_at )
-    `
-    )
-    .eq("doctor_id", user.id)
-    .order("appointment_time", { ascending: false });
+  // rows (paged) + whole-history KPIs, both from the database; a failure throws -> error.tsx
+  const data = await fetchEarningsPage(supabase, parseEarningsQuery(sp));
 
-  if (error) throw new Error(`earnings query failed: ${error.code} ${error.message}`);
-
-  const defaultFee = doctor.consultation_fee;
-  const rows = buildEarningRows((data ?? []) as unknown as EarningsAppointment[], defaultFee);
-
-  return <DoctorEarningsClient initialRows={rows} defaultFee={defaultFee} />;
+  return <DoctorEarningsClient defaultFee={doctor.consultation_fee} {...data} />;
 }
