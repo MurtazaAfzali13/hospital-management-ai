@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  Plus,
   Search,
   Menu,
   X,
@@ -11,6 +10,8 @@ import {
   LayoutDashboard,
   Stethoscope,
   LogOut,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,80 @@ const navItems = [
   { key: "doctors", href: "/doctors" },
   { key: "about", href: "/about" },
 ] as const;
+
+// لوگو: قلب دو رنگ با موج ضربان
+function HeartLogo() {
+  return (
+    <svg
+      viewBox="0 0 64 56"
+      aria-hidden
+      fill="none"
+      strokeWidth="6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-10 w-11 shrink-0 transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-14"
+    >
+      <style>{`
+        .logo-pulse{stroke-dasharray:18 82;animation:logo-pulse 2.4s linear infinite}
+        @keyframes logo-pulse{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+        @media (prefers-reduced-motion:reduce){.logo-pulse{display:none}}
+      `}</style>
+      <path d="M32 14C27 3 5 3 5 20c0 3 .5 5 1.5 7M14 39c4.500 4.500 10.500 9 18 13" className="stroke-[#1557d6] dark:stroke-[#5b93ff]" />
+      <path d="M32 14C37 3 59 3 59 20c0 12-11 22-27 32" className="stroke-[#12b3a0] dark:stroke-[#2dd4bf]" />
+      <path d="M4 33H18L24 21L31 43L38 27L42 33H50" strokeWidth="4.500" className="stroke-[#1557d6] dark:stroke-[#5b93ff]" />
+      <path d="M4 33H18L24 21L31 43L38 27L42 33H50" pathLength={100} strokeWidth="2" stroke="#7dd3fc" className="logo-pulse" />
+    </svg>
+  );
+}
+
+// کلید حالت روشن / تاریک
+function ThemeToggle({ locale }: { locale: string }) {
+  const [dark, setDark] = useState(false);
+
+  // با تغییر زبان هم تم دوباره اعمال می‌شود
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("theme");
+    } catch {}
+    const next = saved
+      ? saved === "dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.classList.toggle("dark", next);
+    document.documentElement.style.colorScheme = next ? "dark" : "light";
+    setDark(next);
+  }, [locale]);
+
+  const toggle = () => {
+    const next = !dark;
+    document.documentElement.classList.toggle("dark", next);
+    document.documentElement.style.colorScheme = next ? "dark" : "light";
+    try {
+      localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {}
+    setDark(next);
+  };
+
+  const label =
+    locale === "fa"
+      ? dark ? "حالت روشن" : "حالت تاریک"
+      : dark ? "Light mode" : "Dark mode";
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      aria-label={locale === "fa" ? "حالت تاریک" : "Dark mode"}
+      title={label}
+      onClick={toggle}
+      className="relative grid size-9 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full border border-border bg-secondary/70 shadow-inner transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      <Sun className="absolute size-4 text-amber-500 transition-all duration-500 dark:-rotate-90 dark:scale-0" />
+      <Moon className="absolute size-4 rotate-90 scale-0 text-sky-300 transition-all duration-500 dark:rotate-0 dark:scale-100" />
+    </button>
+  );
+}
 
 export default function Navbar() {
   const t = useTranslations("Navbar");
@@ -40,7 +115,6 @@ export default function Navbar() {
   const dashboardLabel = isDoctor ? t("doctorDashboard") : t("dashboard");
   const DashboardIcon = isDoctor ? Stethoscope : LayoutDashboard;
 
-  // سایه و کوچک‌شدن هدر هنگام اسکرول
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -48,12 +122,10 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // با تغییر صفحه، منوی موبایل بسته شود
   useEffect(() => {
     setMenu(false);
   }, [pathname]);
 
-  // آیتم فعال: صفحه‌ی دقیق یا هر زیرمسیر آن
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
   const isDashboardActive = pathname.startsWith("/dashboard");
@@ -69,7 +141,6 @@ export default function Navbar() {
     await signOut();
   };
 
-  // رزرو نوبت: هدایت هوشمند بر اساس وضعیت لاگین، نقش و تکمیل پروفایل
   const handleBook = () => {
     setMenu(false);
     router.push(bookingHref);
@@ -83,34 +154,29 @@ export default function Navbar() {
           : "border-border/40 bg-background/95"
       }`}
     >
-      {/* خط نور گرادیانی بالای هدر */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-70"
       />
 
       <div
-        className={`mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-6 transition-all duration-300 lg:flex lg:justify-between lg:px-12 ${
+        className={`mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 transition-all duration-300 sm:gap-4 sm:px-6 lg:flex lg:justify-between lg:px-12 ${
           scrolled ? "h-20" : "h-24"
         }`}
       >
         {/* لوگو */}
-        <Link href="/" className="group flex min-w-0 items-center gap-2.5">
-          <span className="relative grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-[0_8px_20px_-6px] shadow-primary/60 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
-            <Plus strokeWidth={4} className="size-7" />
-            <span className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/25" />
-          </span>
+        <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-3">
+          <HeartLogo />
           <span className="min-w-0">
-            <span className="block text-xl font-extrabold tracking-tight">
+            <span className="block truncate text-base font-extrabold leading-tight text-[#0b1f5c] dark:text-white sm:text-2xl">
               {t("brand")}
             </span>
-            <span className="block text-[9px] font-medium text-muted-foreground">
+            <span className="block truncate text-[10px] font-semibold text-[#1e2f63]/75 dark:text-slate-300 sm:text-xs">
               {t("tag")}
             </span>
           </span>
         </Link>
 
-        {/* منوی اصلی وسط */}
         <nav
           aria-label="Main"
           className="hidden items-center gap-1 rounded-full border border-border/70 bg-secondary/60 p-1.5 shadow-inner xl:flex"
@@ -137,10 +203,7 @@ export default function Navbar() {
           })}
 
           {isLoading ? (
-            <span
-              aria-hidden
-              className="ms-2 h-8 w-28 animate-pulse rounded-full bg-secondary/80"
-            />
+            <span aria-hidden className="ms-2 h-8 w-28 animate-pulse rounded-full bg-secondary/80" />
           ) : (
             isLoggedIn && (
               <>
@@ -166,8 +229,7 @@ export default function Navbar() {
           )}
         </nav>
 
-        {/* بخش راست */}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <Button
             variant="ghost"
             size="icon"
@@ -178,37 +240,29 @@ export default function Navbar() {
             <Search />
           </Button>
 
+          <ThemeToggle locale={locale} />
+
           <div
             className="flex items-center rounded-full border border-border bg-secondary/70 p-1 shadow-inner"
             dir="ltr"
           >
-            <Button
-              variant={locale === "en" ? "default" : "ghost"}
-              size="sm"
-              className={`h-7 rounded-full px-3 text-[10px] font-semibold ${
-                locale === "en"
-                  ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
-                  : ""
-              }`}
-              onClick={() => handleLanguageChange("en")}
-            >
-              EN
-            </Button>
-            <Button
-              variant={locale === "fa" ? "default" : "ghost"}
-              size="sm"
-              className={`h-7 rounded-full px-3 text-[10px] font-semibold ${
-                locale === "fa"
-                  ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
-                  : ""
-              }`}
-              onClick={() => handleLanguageChange("fa")}
-            >
-              فارسی
-            </Button>
+            {(["en", "fa"] as const).map((lng) => (
+              <Button
+                key={lng}
+                variant={locale === lng ? "default" : "ghost"}
+                size="sm"
+                className={`h-7 rounded-full px-2 text-[10px] font-semibold sm:px-3 ${
+                  locale === lng
+                    ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+                    : ""
+                }`}
+                onClick={() => handleLanguageChange(lng)}
+              >
+                {lng === "en" ? "EN" : "فارسی"}
+              </Button>
+            ))}
           </div>
 
-          {/* ورود / خروج (تا مشخص شدن وضعیت لاگین، جای خالی نگه می‌دارد) */}
           {isLoading ? (
             <span className="hidden h-4 w-14 animate-pulse rounded-full bg-secondary lg:block" />
           ) : isLoggedIn ? (
@@ -239,7 +293,6 @@ export default function Navbar() {
             disabled={isLoading}
             onClick={handleBook}
           >
-            {/* درخشش عبوری روی دکمه */}
             <span
               aria-hidden
               className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-white/25 transition-all duration-700 group-hover:left-[150%]"
@@ -292,10 +345,7 @@ export default function Navbar() {
           })}
 
           {isLoading ? (
-            <div
-              aria-hidden
-              className="h-11 animate-pulse rounded-xl bg-secondary/80"
-            />
+            <div aria-hidden className="h-11 animate-pulse rounded-xl bg-secondary/80" />
           ) : isLoggedIn ? (
             <>
               <Link

@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
-import { LampAuthLayout } from "@/components/auth/LampAuthLayout";
 import { registerAction } from "@/actions/auth";
 
 export default function RegisterPage() {
@@ -24,72 +23,82 @@ export default function RegisterPage() {
   };
 
   return (
-    <LampAuthLayout title={t("registerTitle")} subtitle={t("registerSubtitle")}>
-      <form action={handleSubmit} className="space-y-3.5">
-        {error && (
-          <div className="rounded-xl border border-red-400/30 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-200">
-            {error}
-          </div>
-        )}
-
-        <div>
-          <input
-            name="full_name"
-            type="text"
-            required
-            placeholder={t("fullName")}
-            className="w-full rounded-xl border border-pink-400/25 bg-black/35 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-pink-400 focus:ring-2 focus:ring-pink-500/30"
-          />
+    <form action={handleSubmit} className="space-y-3">
+      {error && (
+        <div className="rounded-xl border border-red-400/30 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-200">
+          {error}
         </div>
+      )}
 
-        <div>
-          <input
-            name="phone"
-            type="tel"
-            placeholder={t("phone")}
-            className="w-full rounded-xl border border-pink-400/25 bg-black/35 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-pink-400 focus:ring-2 focus:ring-pink-500/30"
-          />
-        </div>
+      <div className="space-y-1">
+        <label className="block text-xs font-medium text-emerald-100/80">
+          {t("fullName")}
+        </label>
+        <input
+          name="full_name"
+          type="text"
+          required
+          placeholder={t("fullName")}
+          className="w-full rounded-xl border border-white/15 bg-white/[0.08] px-3.5 py-2 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-emerald-300/70 focus:bg-white/[0.12] focus:ring-2 focus:ring-emerald-400/25"
+        />
+      </div>
 
-        <div>
-          <input
-            name="email"
-            type="email"
-            required
-            placeholder={t("email")}
-            className="w-full rounded-xl border border-pink-400/25 bg-black/35 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-pink-400 focus:ring-2 focus:ring-pink-500/30"
-          />
-        </div>
+      <div className="space-y-1">
+        <label className="block text-xs font-medium text-emerald-100/80">
+          {t("phone")}
+        </label>
+        <input
+          name="phone"
+          type="tel"
+          placeholder={t("phone")}
+          className="w-full rounded-xl border border-white/15 bg-white/[0.08] px-3.5 py-2 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-emerald-300/70 focus:bg-white/[0.12] focus:ring-2 focus:ring-emerald-400/25"
+        />
+      </div>
 
-        <div>
-          <input
-            name="password"
-            type="password"
-            required
-            minLength={6}
-            placeholder={t("password")}
-            className="w-full rounded-xl border border-pink-400/25 bg-black/35 px-4 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-pink-400 focus:ring-2 focus:ring-pink-500/30"
-          />
-        </div>
+      <div className="space-y-1">
+        <label className="block text-xs font-medium text-emerald-100/80">
+          {t("email")}
+        </label>
+        <input
+          name="email"
+          type="email"
+          required
+          placeholder={t("email")}
+          className="w-full rounded-xl border border-white/15 bg-white/[0.08] px-3.5 py-2 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-emerald-300/70 focus:bg-white/[0.12] focus:ring-2 focus:ring-emerald-400/25"
+        />
+      </div>
 
-        <button
-          type="submit"
-          disabled={isPending}
-          className="w-full rounded-xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-600 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(236,72,153,0.45)] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+      <div className="space-y-1">
+        <label className="block text-xs font-medium text-emerald-100/80">
+          {t("password")}
+        </label>
+        <input
+          name="password"
+          type="password"
+          required
+          minLength={6}
+          placeholder={t("password")}
+          className="w-full rounded-xl border border-white/15 bg-white/[0.08] px-3.5 py-2 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-emerald-300/70 focus:bg-white/[0.12] focus:ring-2 focus:ring-emerald-400/25"
+        />
+      </div>
+
+      <button
+        type="submit"
+        disabled={isPending}
+        className="mt-1 w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#4b7c6b] to-[#3a6858] py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/25 transition hover:from-[#568c79] hover:to-[#437765] disabled:opacity-60"
+      >
+        {isPending ? t("loading") : t("registerButton")}
+      </button>
+
+      <p className="pt-1 text-center text-xs text-emerald-100/65">
+        {t("hasAccount")}{" "}
+        <Link
+          href="/login"
+          className="font-semibold text-emerald-200 underline underline-offset-4 hover:text-white"
         >
-          {isPending ? t("loading") : t("registerButton")}
-        </button>
-
-        <p className="pt-2 text-center text-xs text-white/60">
-          {t("hasAccount")}{" "}
-          <Link
-            href="/login"
-            className="font-medium text-pink-300 hover:text-pink-200 underline underline-offset-4"
-          >
-            {t("goToLogin")}
-          </Link>
-        </p>
-      </form>
-    </LampAuthLayout>
+          {t("goToLogin")}
+        </Link>
+      </p>
+    </form>
   );
 }
