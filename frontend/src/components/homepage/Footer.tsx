@@ -1,273 +1,148 @@
 "use client";
 
-import { Plus, ArrowUpRight, ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowRight, ArrowUp } from "lucide-react";
 import { Link, useRouter } from "@/i18n/routing";
 import { useLanguage } from "../layout/LanguageContext";
 import { useAuth } from "../layout/AuthContext";
 
 const data = {
   en: {
-    brand: "CareWell",
-    tag: "Healthcare, with heart.",
-    desc: "Compassionate care. Trusted expertise. A healthier tomorrow for you and your family.",
-    ctaEyebrow: "YOUR HEALTH, OUR PRIORITY",
-    ctaTitle: "Ready to take the next step toward better health?",
-    ctaSub: "Book your appointment in a few clicks and let our care team take it from there.",
-    ctaButton: "Book an Appointment",
-    headings: ["Quick Links", "Our Services", "Support", "Contact Us"],
-    links: [
-      ["About Us", "Our Doctors", "Health Plans", "Contact"],
-      ["Primary Care", "Specialist Care", "Diagnostics", "Family Healthcare"],
-      ["Patient Information", "Appointments", "Health Plans", "Get in Touch"],
+    brand: "Watan",
+    tag: "General Hospital",
+    title: "Your health can’t wait.",
+    sub: "Book an appointment with our doctors in a few clicks.",
+    book: "Book an appointment",
+    columns: [
+      {
+        title: "Hospital",
+        links: [["About us", "/about"], ["Our doctors", "/doctors"], ["Services", "/services"]],
+      },
+      {
+        title: "Patients",
+        links: [["Health plans", "/health-plans"], ["Contact us", "/contact"]],
+      },
     ],
-    contact: "Connect with our care team",
-    copyright: "© 2026 CareWell. All rights reserved.",
-    privacy: "Patient care, with respect.",
+    copyright: "© 2026 Watan Hospital. All rights reserved.",
     top: "Back to top",
   },
   fa: {
-    brand: "شفاخانه کیرول",
-    tag: "مراقبت صحی، از دل.",
-    desc: "مراقبت مهربانانه و تخصص قابل اعتماد برای فردایی سالم‌تر برای شما و خانواده‌تان.",
-    ctaEyebrow: "صحت شما، اولویت ماست",
-    ctaTitle: "آماده‌اید قدم بعدی را برای صحت بهتر بردارید؟",
-    ctaSub: "با چند کلیک نوبت بگیرید و بقیه را به تیم مراقبت ما بسپارید.",
-    ctaButton: "رزرو نوبت",
-    headings: ["پیوندهای سریع", "خدمات ما", "پشتیبانی", "تماس با ما"],
-    links: [
-      ["درباره ما", "داکتران ما", "برنامه‌های صحی", "تماس"],
-      ["مراقبت اولیه", "مراقبت تخصصی", "تشخیص", "صحت خانواده"],
-      ["اطلاعات بیماران", "نوبت‌ها", "برنامه‌های صحی", "تماس"],
+    brand: "شفاخانه وطن",
+    tag: "شفاخانه عمومی و تخصصی",
+    title: "صحت شما منتظر نمی‌ماند.",
+    sub: "با چند کلیک از داکتران ما نوبت بگیرید.",
+    book: "رزرو نوبت",
+    columns: [
+      {
+        title: "شفاخانه",
+        links: [["درباره ما", "/about"], ["داکتران ما", "/doctors"], ["خدمات", "/services"]],
+      },
+      {
+        title: "بیماران",
+        links: [["برنامه‌های صحی", "/health-plans"], ["تماس با ما", "/contact"]],
+      },
     ],
-    contact: "با تیم مراقبت ما در تماس باشید",
-    copyright: "© ۲۰۲۶ شفاخانه کیرول. تمامی حقوق محفوظ است.",
-    privacy: "مراقبت از بیماران، با احترام.",
+    copyright: "© ۲۰۲۶ شفاخانه وطن. تمامی حقوق محفوظ است.",
     top: "بازگشت به بالا",
   },
 };
 
-const hrefs = [
-  ["/about", "/doctors", "/health-plans", "/contact"],
-  ["/services", "/services", "/services", "/services"],
-  ["/contact", "/contact", "/health-plans", "/contact"],
-];
+const PULSE = "M0 40H470L495 40L515 12L540 70L565 2L590 56L605 40H1200";
 
 export default function Footer() {
   const { language } = useLanguage();
   const router = useRouter();
-  const { isLoggedIn, isLoading } = useAuth();
+  const { isLoading, bookingHref } = useAuth();
   const t = data[language];
 
-  // رزرو نوبت: لاگین‌کرده ← داشبورد مریض، لاگین‌نکرده ← صفحه ورود
-  const handleBook = () =>
-    router.push(isLoggedIn ? "/dashboard/patient" : "/login");
-
-  const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
-
   return (
-    <footer className="relative isolate overflow-hidden bg-secondary/40 px-6 pt-16 lg:px-12 lg:pt-24">
+    <footer className="relative overflow-hidden bg-[#0b1f5c] text-white dark:bg-[#071029]">
       <style>{`
-        @keyframes ft-drift {
-          0%, 100% { transform: translate(0, 0); }
-          50%      { transform: translate(22px, -16px); }
-        }
-        .ft-drift { animation: ft-drift 10s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .ft-drift { animation: none; }
-        }
+        .ft-pulse { stroke-dasharray: 16 84; animation: ft-pulse 4s linear infinite; filter: drop-shadow(0 0 6px #2dd4bf); }
+        @keyframes ft-pulse { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+        @media (prefers-reduced-motion: reduce) { .ft-pulse { display: none; } }
       `}</style>
 
-      {/* خط نور گرادیانی بالای فوتر */}
-      <div
+      {/* موج ضربان قلب */}
+      <svg
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-70"
-      />
+        viewBox="0 0 1200 72"
+        preserveAspectRatio="none"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="block h-[72px] w-full"
+      >
+        <path d={PULSE} stroke="#2dd4bf" strokeOpacity="0.25" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d={PULSE} pathLength={100} stroke="#5eead4" strokeWidth="3" className="ft-pulse" />
+      </svg>
 
-      {/* هاله‌های نور پس‌زمینه */}
-      <div
-        aria-hidden
-        className="ft-drift pointer-events-none absolute -top-24 start-[6%] -z-10 size-[380px] rounded-full bg-primary/15 blur-[120px]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 end-[4%] -z-10 size-[460px] rounded-full bg-primary/10 blur-[140px]"
-      />
-
-      <div className="relative mx-auto max-w-[1304px]">
-        {/* بنر دعوت به رزرو (سبز) */}
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-[linear-gradient(115deg,#047857_0%,#10b981_55%,#6ee7b7_100%)] px-6 py-10 text-white shadow-[0_30px_60px_-28px_rgba(4,120,87,0.7)] sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-14 lg:py-12">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 -z-10 opacity-[0.18] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent_90%)]"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-20 end-0 -z-10 size-72 rounded-full bg-white/25 blur-3xl"
-          />
-
-          <div className="max-w-xl">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-[10px] font-bold tracking-[0.14em] backdrop-blur-md">
-              <span className="size-1.5 animate-pulse rounded-full bg-white" />
-              {t.ctaEyebrow}
-            </p>
-            <h2 className="text-2xl font-extrabold leading-[1.25] tracking-tight sm:text-[32px]">
-              {t.ctaTitle}
+      <div className="mx-auto max-w-[1200px] px-6 lg:px-12">
+        {/* دعوت به رزرو */}
+        <div className="flex flex-col items-start justify-between gap-6 pb-12 pt-8 md:flex-row md:items-center">
+          <div>
+            <h2 className="text-3xl font-extrabold leading-snug tracking-tight sm:text-5xl sm:leading-snug">
+              {t.title}
             </h2>
-            <p className="mt-3 text-xs leading-6 text-white/85 sm:text-sm sm:leading-7">
-              {t.ctaSub}
-            </p>
+            <p className="mt-2 text-sm text-white/70">{t.sub}</p>
           </div>
-
           <button
             type="button"
             disabled={isLoading}
-            onClick={handleBook}
-            className="group relative mt-7 inline-flex h-12 w-fit shrink-0 cursor-pointer items-center gap-5 overflow-hidden rounded-full bg-white ps-6 pe-1.5 text-xs font-bold text-slate-900 shadow-[0_14px_30px_-10px_rgba(4,60,40,0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-10px_rgba(4,60,40,0.7)] disabled:cursor-wait disabled:opacity-70 lg:mt-0"
+            onClick={() => router.push(bookingHref)}
+            className="group inline-flex h-14 shrink-0 cursor-pointer items-center gap-3 rounded-full bg-[#2dd4bf] px-7 text-sm font-bold text-[#071029] transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_16px_40px_-10px_#2dd4bf] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"
           >
-            {/* درخشش عبوری */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-emerald-200/60 transition-all duration-700 group-hover:left-[150%]"
-            />
-            <span className="relative">{t.ctaButton}</span>
-            <span className="relative grid size-9 place-items-center rounded-full bg-emerald-600 text-white transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
-              <ArrowRight className="size-4 rtl:rotate-180" />
-            </span>
+            {t.book}
+            <ArrowRight className="size-5 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
           </button>
         </div>
 
-        {/* بدنه اصلی فوتر */}
-        <div className="grid gap-10 pb-14 pt-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr] lg:gap-8 lg:pt-20">
-          {/* برند */}
-          <div>
-            <Link href="/" className="group flex items-center gap-2.5">
-              <span className="relative grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-[0_8px_20px_-6px] shadow-primary/60 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
-                <Plus strokeWidth={4} className="size-6" />
-                <span className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/25" />
-              </span>
-              <span>
-                <strong className="block text-xl font-extrabold tracking-tight">
-                  {t.brand}
-                </strong>
-                <span className="block text-[9px] font-medium text-muted-foreground">
-                  {t.tag}
-                </span>
-              </span>
-            </Link>
+        {/* برند و لینک‌ها */}
+        <div className="grid grid-cols-2 gap-10 border-t border-white/15 py-10 md:grid-cols-[2fr_1fr_1fr]">
+          <Link href="/" className="col-span-2 flex items-center gap-3 self-start md:col-span-1">
+            <svg viewBox="0 0 64 56" aria-hidden fill="none" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" className="h-12 w-14 shrink-0">
+              <path d="M32 14C27 3 5 3 5 20c0 3 .5 5 1.5 7M14 39c4.500 4.500 10.500 9 18 13" stroke="#5b93ff" />
+              <path d="M32 14C37 3 59 3 59 20c0 12-11 22-27 32" stroke="#2dd4bf" />
+              <path d="M4 33H18L24 21L31 43L38 27L42 33H50" strokeWidth="4.500" stroke="#5b93ff" />
+            </svg>
+            <span>
+              <strong className="block text-2xl font-extrabold">{t.brand}</strong>
+              <span className="block text-xs text-white/65">{t.tag}</span>
+            </span>
+          </Link>
 
-            <p className="mt-5 max-w-[260px] text-xs leading-6 text-muted-foreground">
-              {t.desc}
-            </p>
-
-            <div className="mt-6 flex gap-2.5">
-              {["Instagram", "Facebook", "LinkedIn"].map((name, i) => (
-                <Link
-                  key={name}
-                  href="/contact"
-                  aria-label={name}
-                  className="group grid size-10 place-items-center rounded-full border border-border bg-background/70 text-muted-foreground shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-[0_10px_20px_-8px] hover:shadow-primary/70"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="size-4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                  >
-                    {i === 0 ? (
-                      <>
-                        <rect x="3" y="3" width="18" height="18" rx="5" />
-                        <circle cx="12" cy="12" r="4" />
-                        <circle cx="17.5" cy="6.5" r=".7" />
-                      </>
-                    ) : i === 1 ? (
-                      <path d="M14 22V12h3l1-4h-4V6c0-1 1-2 3-2h1V1h-3c-4 0-5 2-5 5v2H7v4h3v10" />
-                    ) : (
-                      <path d="M5 9v12M5 3v2M10 21V9h4v2c3-4 7-2 7 3v7M14 11v10" />
-                    )}
-                  </svg>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* ستون‌های لینک */}
-          {t.links.map((list, i) => (
-            <div key={i}>
-              <h3 className="mb-6 inline-flex flex-col gap-2 text-xs font-bold">
-                {t.headings[i]}
-                <span
-                  aria-hidden
-                  className="h-[3px] w-7 rounded-full bg-primary"
-                />
-              </h3>
-              <ul className="space-y-3.5">
-                {list.map((label, j) => (
-                  <li key={label}>
+          {t.columns.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h3 className="mb-4 text-sm font-bold text-[#5eead4]">{col.title}</h3>
+              <ul className="space-y-3">
+                {col.links.map(([label, href]) => (
+                  <li key={href}>
                     <Link
-                      href={hrefs[i]?.[j] ?? "/contact"}
-                      className="group inline-flex items-center gap-2 text-xs text-muted-foreground transition-all duration-300 hover:text-primary"
+                      href={href}
+                      className="bg-gradient-to-r from-[#2dd4bf] to-[#2dd4bf] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-sm text-white/75 transition-all duration-300 hover:bg-[length:100%_2px] hover:text-white rtl:bg-right-bottom"
                     >
-                      <span
-                        aria-hidden
-                        className="h-[2px] w-0 rounded-full bg-primary transition-all duration-300 group-hover:w-3"
-                      />
-                      <span className="transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
-                        {label}
-                      </span>
+                      {label}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
-
-          {/* تماس با ما */}
-          <div>
-            <h3 className="mb-6 inline-flex flex-col gap-2 text-xs font-bold">
-              {t.headings[3]}
-              <span
-                aria-hidden
-                className="h-[3px] w-7 rounded-full bg-primary"
-              />
-            </h3>
-            <Link
-              href="/contact"
-              className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-border/80 bg-background/70 p-4 text-xs leading-6 text-muted-foreground shadow-sm backdrop-blur transition-all duration-500 hover:-translate-y-1 hover:border-primary hover:text-primary hover:shadow-[0_18px_36px_-16px] hover:shadow-primary/60"
-            >
-              <span>{t.contact}</span>
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary transition-all duration-500 group-hover:rotate-45 group-hover:bg-primary group-hover:text-primary-foreground rtl:group-hover:-rotate-45">
-                <ArrowUpRight className="size-4 rtl:-scale-x-100" />
-              </span>
-            </Link>
-          </div>
         </div>
 
-        {/* نوار پایین */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-border/80 py-6 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 py-5 text-xs text-white/60">
           <p>{t.copyright}</p>
-          <p className="order-3 w-full sm:order-none sm:w-auto">{t.privacy}</p>
           <button
             type="button"
-            onClick={scrollTop}
-            aria-label={t.top}
-            className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background/70 py-1 ps-4 pe-1 text-[11px] font-semibold transition-all duration-300 hover:border-primary hover:text-primary"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="group inline-flex cursor-pointer items-center gap-2 font-semibold transition-colors hover:text-white"
           >
-            <span>{t.top}</span>
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-300 group-hover:-translate-y-0.5">
+            {t.top}
+            <span className="grid size-9 place-items-center rounded-full border border-white/25 transition-all group-hover:-translate-y-1 group-hover:border-[#2dd4bf] group-hover:bg-[#2dd4bf] group-hover:text-[#071029]">
               <ArrowUp className="size-4" />
             </span>
           </button>
         </div>
       </div>
-
-      {/* نام برند بزرگ و محو در پس‌زمینه */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -bottom-6 -z-10 select-none text-center text-[clamp(80px,18vw,260px)] font-black leading-none tracking-tighter text-primary/[0.06]"
-      >
-        {t.brand}
-      </span>
     </footer>
   );
 }
