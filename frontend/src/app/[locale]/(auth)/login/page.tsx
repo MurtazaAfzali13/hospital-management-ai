@@ -4,7 +4,6 @@ import { Suspense, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { LampAuthLayout } from "@/components/auth/LampAuthLayout";
 import { useAuth } from "@/components/layout/AuthContext";
 import { loginAction } from "@/actions/auth";
 
@@ -42,7 +41,7 @@ function LoginForm() {
   return (
     <form action={handleSubmit} className="space-y-4">
       {isRegistered && !error && (
-        <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-200">
+        <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-100">
           {locale === "fa"
             ? "ثبت‌نام با موفقیت انجام شد. اکنون می‌توانید وارد حساب خود شوید."
             : "Registration successful. You can now sign in to your account."}
@@ -55,39 +54,45 @@ function LoginForm() {
         </div>
       )}
 
-      <div>
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-emerald-100/80">
+          {t("email")}
+        </label>
         <input
           name="email"
           type="email"
           required
           placeholder={t("email")}
-          className="w-full rounded-xl border border-pink-400/25 bg-black/35 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-pink-400 focus:ring-2 focus:ring-pink-500/30"
+          className="w-full rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2.5 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-emerald-300/70 focus:bg-white/[0.12] focus:ring-2 focus:ring-emerald-400/25"
         />
       </div>
 
-      <div>
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-emerald-100/80">
+          {t("password")}
+        </label>
         <input
           name="password"
           type="password"
           required
           placeholder={t("password")}
-          className="w-full rounded-xl border border-pink-400/25 bg-black/35 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-pink-400 focus:ring-2 focus:ring-pink-500/30"
+          className="w-full rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2.5 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-emerald-300/70 focus:bg-white/[0.12] focus:ring-2 focus:ring-emerald-400/25"
         />
       </div>
 
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-600 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(236,72,153,0.45)] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+        className="mt-2 w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#4b7c6b] to-[#3a6858] py-3 text-sm font-semibold text-white shadow-lg shadow-black/25 transition hover:from-[#568c79] hover:to-[#437765] disabled:opacity-60"
       >
         {isPending ? t("loading") : t("loginButton")}
       </button>
 
-      <p className="pt-2 text-center text-xs text-white/60">
+      <p className="pt-2 text-center text-xs text-emerald-100/65">
         {t("noAccount")}{" "}
         <Link
           href="/register"
-          className="font-medium text-pink-300 hover:text-pink-200 underline underline-offset-4"
+          className="font-semibold text-emerald-200 underline underline-offset-4 hover:text-white"
         >
           {t("goToRegister")}
         </Link>
@@ -97,13 +102,9 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
-  const t = useTranslations("Auth");
-
   return (
-    <LampAuthLayout title={t("loginTitle")} subtitle={t("loginSubtitle")}>
-      <Suspense fallback={null}>
-        <LoginForm />
-      </Suspense>
-    </LampAuthLayout>
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }
