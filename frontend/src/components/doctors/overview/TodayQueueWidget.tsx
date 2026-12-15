@@ -25,7 +25,7 @@ export function TodayQueueWidget({ appointments }: TodayQueueWidgetProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.25 }}
-      className="flex flex-col rounded-2xl border border-border/70 bg-card p-5 shadow-xs"
+      className="flex h-full flex-col rounded-2xl border border-border/70 bg-card p-5 shadow-xs"
     >
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-base font-semibold text-foreground">{t("upcoming.title")}</h2>

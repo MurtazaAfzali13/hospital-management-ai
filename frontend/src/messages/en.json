@@ -418,6 +418,9 @@
     }
   },
   "DoctorDashboard": {
+    "loading": {
+      "label": "Loading…"
+    },
     "nav": {
       "overview": "Dashboard & Stats",
       "appointments": "Appointments & Queue",
@@ -451,8 +454,8 @@
       "ranges": {
         "today": "Today",
         "week": "7 Days",
-        "month": "Monthly",
-        "year": "Yearly"
+        "month": "30 Days",
+        "year": "12 Months"
       },
       "kpi": {
         "totalAppointments": "Total Appointments",
@@ -516,7 +519,7 @@
       "empty": "No appointments found for this filter.",
       "emptyHint": "Try changing the date or status filter.",
       "refunded": "Refunded",
-      "totalCount": "{count} appointments",
+      "totalCount": "{count, plural, one {# appointment} other {# appointments}}",
       "pagination": {
         "label": "Pagination",
         "previous": "Previous",
@@ -563,7 +566,7 @@
       "title": "Patients & Records",
       "subtitle": "All patients who have booked an appointment with you.",
       "searchPlaceholder": "Search by name or phone number...",
-      "totalCount": "{count} patients",
+      "totalCount": "{count, plural, one {# patient} other {# patients}}",
       "empty": "No patients found yet.",
       "emptyHint": "Once patients book appointments, they will appear here.",
       "years": "years old",
@@ -620,7 +623,7 @@
       },
       "history": {
         "title": "Visit History",
-        "count": "{count} records",
+        "count": "{count, plural, one {# record} other {# records}}",
         "empty": "No previous medical records.",
         "emptyHint": "New visits you document will appear here chronologically.",
         "symptoms": "Symptoms",
@@ -645,7 +648,13 @@
         "saveFailed": "Could not save the medical record. Please try again.",
         "medicationTooLong": "One of the medication fields exceeds the maximum length.",
         "textTooLong": "The entered text exceeds the maximum allowed length.",
-        "tooManyMedications": "Too many medications in a single prescription."
+        "tooManyMedications": "Too many medications in a single prescription.",
+        "medicationNameRequired": "Medication name is required.",
+        "dosageRequired": "Dosage is required.",
+        "frequencyRequired": "Frequency is required.",
+        "durationRequired": "Duration is required.",
+        "invalidPatient": "Invalid patient.",
+        "invalidAppointment": "Invalid appointment."
       }
     },
     "earnings": {
@@ -656,7 +665,7 @@
       "empty": "No transactions match this filter.",
       "markPaid": "Mark as Paid",
       "paidBadge": "Paid",
-      "totalCount": "{count} records",
+      "totalCount": "{count, plural, one {# record} other {# records}}",
       "pagination": {
         "label": "Pagination",
         "previous": "Previous",
@@ -697,7 +706,7 @@
         "alreadyExists": "This payment already exists.",
         "recordAlreadyExists": "A medical record already exists for this appointment.",
         "patientNotFound": "Patient not found.",
-        "ruleViolated": "This payment was refunded and cannot be modified.",
+        "ruleViolated": "This action is not allowed for this payment.",
         "saveFailed": "Could not record payment. Please try again."
       }
     },

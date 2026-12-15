@@ -11,11 +11,14 @@ import { useClinicNow } from "@/components/doctors/common/useClinicNow";
 
 interface DoctorTopbarProps {
   onOpenMobileMenu: () => void;
+  /** drives aria-expanded / aria-controls of the menu button */
+  menuOpen?: boolean;
+  menuControlsId?: string;
   /** server timestamp (see layout.tsx) so the date text is identical on server and first client render */
   serverNow: string;
 }
 
-export function DoctorTopbar({ onOpenMobileMenu, serverNow }: DoctorTopbarProps) {
+export function DoctorTopbar({ onOpenMobileMenu, menuOpen = false, menuControlsId, serverNow }: DoctorTopbarProps) {
   const t = useTranslations("DoctorDashboard.topbar");
   const locale = useLocale();
   const pathname = usePathname();
@@ -38,7 +41,7 @@ export function DoctorTopbar({ onOpenMobileMenu, serverNow }: DoctorTopbarProps)
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border/60 bg-background/85 px-4 backdrop-blur-md lg:px-8">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="lg:hidden" onClick={onOpenMobileMenu} aria-label={t("openMenu")}>
+        <Button variant="ghost" size="icon" className="lg:hidden" onClick={onOpenMobileMenu} aria-label={t("openMenu")} aria-expanded={menuOpen} aria-haspopup="dialog" aria-controls={menuControlsId}>
           <Menu className="h-5 w-5" />
         </Button>
 

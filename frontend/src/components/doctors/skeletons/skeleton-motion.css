@@ -1,0 +1,8 @@
+/* Append to your global stylesheet (where .dds-shimmer / .dds-in / .dds-drift are defined).
+ * 1) users who ask for reduced motion get no shimmer / drift / entrance animation and see the bones immediately
+ * 2) the entrance delay (set inline, up to ~580ms) made a fast load look blank: the skeleton is shown at once, only fades in briefly */
+@media (prefers-reduced-motion: reduce) {
+  .dds-shimmer, .dds-in, .dds-drift { animation: none !important; opacity: 1 !important; }
+  .dds-shimmer::after { display: none !important; }
+}
+.dds-in { animation-delay: 0ms !important; animation-duration: 220ms !important; }

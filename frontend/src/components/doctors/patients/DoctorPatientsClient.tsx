@@ -4,10 +4,11 @@ import React, { useEffect, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
-import { Search, Users, Phone, CalendarDays, FileText, User, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { Search, Users, Phone, CalendarDays, FileText, User, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatClinicDate } from "@/lib/doctor/clinic-time";
 import { normalizeSearch, type DoctorPatientListItem } from "@/lib/doctor/patients-data";
+import { ListPagination } from "@/components/doctors/common/ListPagination";
 
 export type { DoctorPatientListItem };
 
@@ -62,9 +63,6 @@ export function DoctorPatientsClient({ items, total, page, pageCount, query, deb
     if (gender === "female") return t("gender.female");
     return t("gender.other");
   };
-
-  const PrevIcon = isRtl ? ChevronRight : ChevronLeft;
-  const NextIcon = isRtl ? ChevronLeft : ChevronRight;
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="space-y-6">
@@ -165,29 +163,13 @@ export function DoctorPatientsClient({ items, total, page, pageCount, query, deb
         </div>
       )}
 
-      {pageCount > 1 && (
-        <nav className="flex items-center justify-center gap-3" aria-label={t("pagination.label")}>
-          <button
-            type="button"
-            disabled={page <= 1 || isPending}
-            onClick={() => go(query, page - 1)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/70 bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <PrevIcon className="h-4 w-4" />
-            {t("pagination.previous")}
-          </button>
-          <span className="text-xs font-medium text-muted-foreground">{t("pagination.pageOf", { page, count: pageCount })}</span>
-          <button
-            type="button"
-            disabled={page >= pageCount || isPending}
-            onClick={() => go(query, page + 1)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/70 bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {t("pagination.next")}
-            <NextIcon className="h-4 w-4" />
-          </button>
-        </nav>
-      )}
+      <ListPagination
+        page={page}
+        pageCount={pageCount}
+        disabled={isPending}
+        onPage={(p) => go(query, p)}
+        labels={{ aria: t("pagination.label"), previous: t("pagination.previous"), next: t("pagination.next"), pageOf: t("pagination.pageOf", { page, count: pageCount }) }}
+      />
     </motion.div>
   );
 }
