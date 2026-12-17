@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  Home,
   Search,
   Menu,
   X,
@@ -22,8 +23,9 @@ import { useBooking } from "../layout/BookingContext";
 import { useAuth } from "@/components/layout/AuthContext";
 
 const navItems = [
-  { key: "doctors", href: "/doctors" },
-  { key: "about", href: "/about" },
+  { key: "home", href: "/", icon: Home },
+  { key: "doctors", href: "/doctors", icon: null },
+  { key: "about", href: "/about", icon: null },
 ] as const;
 
 // لوگو: قلب دو رنگ با موج ضربان
@@ -167,6 +169,7 @@ export default function Navbar() {
         >
           {navItems.map((item) => {
             const active = isActive(item.href);
+            const Icon = item.icon;
             return (
               <Link
                 key={item.key}
@@ -178,8 +181,12 @@ export default function Navbar() {
                     : "text-foreground/70 hover:bg-background hover:text-foreground hover:shadow-sm"
                 }`}
               >
-                {active && (
-                  <span className="size-1.5 animate-pulse rounded-full bg-primary-foreground" />
+                {Icon ? (
+                  <Icon aria-hidden className="size-3.5" />
+                ) : (
+                  active && (
+                    <span className="size-1.5 animate-pulse rounded-full bg-primary-foreground" />
+                  )
                 )}
                 {t(item.key)}
               </Link>
@@ -306,6 +313,7 @@ export default function Navbar() {
         >
           {navItems.map((item) => {
             const active = isActive(item.href);
+            const Icon = item.icon;
             return (
               <Link
                 key={item.key}
@@ -318,7 +326,10 @@ export default function Navbar() {
                     : "border-transparent hover:bg-secondary"
                 }`}
               >
-                <span>{t(item.key)}</span>
+                <span className="flex items-center gap-2">
+                  {Icon && <Icon aria-hidden className="size-4" />}
+                  {t(item.key)}
+                </span>
                 <ChevronRight
                   className={`size-4 transition-opacity rtl:rotate-180 ${
                     active ? "opacity-100" : "opacity-0"

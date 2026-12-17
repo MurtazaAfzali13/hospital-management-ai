@@ -1,20 +1,13 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useId, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { useAuth } from "@/components/layout/AuthContext";
 import { updateDoctorSettings } from "@/actions/doctor-settings";
-import {
-  Settings,
-  Loader2,
-  CheckCircle2,
-  BadgeCheck,
-  Stethoscope,
-  Check,
-  X,
-} from "lucide-react";
+import { Settings, Loader2, CheckCircle2, BadgeCheck, Stethoscope, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LIMITS, parseFee, runAction } from "@/lib/doctor/forms/core";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,26 +29,28 @@ interface DoctorSettingsClientProps {
   initial: DoctorSettingsData;
 }
 
+const textareaClass =
+  "w-full rounded-xl border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:bg-input/30";
+
 export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
   const t = useTranslations("DoctorDashboard.settings");
   const locale = useLocale();
   const isRtl = locale === "fa";
   const { refreshAuth } = useAuth();
+  const activeId = useId();
   const [isPending, startTransition] = useTransition();
 
-  const [consultationFee, setConsultationFee] = useState(
-    String(initial.consultationFee)
-  );
+  const [consultationFee, setConsultationFee] = useState(String(initial.consultationFee));
   const [specialty, setSpecialty] = useState(initial.specialty);
   const [specialtyEn, setSpecialtyEn] = useState(initial.specialtyEn);
   const [bio, setBio] = useState(initial.bio);
   const [bioEn, setBioEn] = useState(initial.bioEn);
   const [isActive, setIsActive] = useState(initial.isActive);
+  const [savedActive, setSavedActive] = useState(initial.isActive);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const displayName =
-    !isRtl && initial.fullNameEn ? initial.fullNameEn : initial.fullName;
+  const displayName = !isRtl && initial.fullNameEn ? initial.fullNameEn : initial.fullName;
   const initials = displayName
     .split(" ")
     .slice(0, 2)
@@ -63,49 +58,49 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
     .join("")
     .toUpperCase();
 
+  /** با هر ویرایش، بنرهای قبلی دیگر معتبر نیستند */
+  const clearStatus = () => {
+    setSuccess(false);
+    setError(null);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setSuccess(false);
+    if (isPending) return;
+    clearStatus();
 
-    const feeTrimmed = consultationFee.trim();
-    const parsedFee = feeTrimmed === "" ? Number.NaN : Number(feeTrimmed);
-
-    if (!Number.isFinite(parsedFee) || parsedFee < 0) {
-      setError(t("errors.invalidFee"));
-      return;
-    }
-
-    if (!specialty.trim()) {
-      setError(t("errors.specialtyRequired"));
-      return;
-    }
+    const fee = parseFee(consultationFee);
+    if (fee === null) return setError(t("errors.invalidFee"));
+    if (!specialty.trim()) return setError(t("errors.specialtyRequired"));
+    // فقط هنگام تغییر از «فعال» به «غیرفعال» تأیید می‌گیریم
+    if (savedActive && !isActive && !window.confirm(t("form.confirmDeactivate"))) return;
 
     startTransition(async () => {
-      const res = await updateDoctorSettings({
-        consultation_fee: parsedFee,
-        specialty: specialty.trim(),
-        specialty_en: specialtyEn.trim() || null,
-        bio: bio.trim() || null,
-        bio_en: bioEn.trim() || null,
-        is_active: isActive,
-      });
+      const outcome = await runAction(() =>
+        updateDoctorSettings({
+          consultation_fee: fee,
+          specialty: specialty.trim(),
+          specialty_en: specialtyEn.trim() || null,
+          bio: bio.trim() || null,
+          bio_en: bioEn.trim() || null,
+          is_active: isActive,
+        })
+      );
+      if (!outcome.ok) return setError(t("errors.network"));
 
+      const res = outcome.value;
       if (!res.success) {
-        if (res.fieldErrors?.consultation_fee) {
-          setError(t("errors.invalidFee"));
-        } else if (res.fieldErrors?.specialty) {
-          setError(t("errors.specialtyRequired"));
-        } else if (res.errorKey === "unauthorized") {
-          setError(t("errors.unauthorized"));
-        } else {
-          setError(t("errors.saveFailed"));
-        }
+        if (res.fieldErrors?.consultation_fee) setError(t("errors.invalidFee"));
+        else if (res.fieldErrors?.specialty) setError(t("errors.specialtyRequired"));
+        else if (res.errorKey === "unauthorized") setError(t("errors.unauthorized"));
+        else setError(t("errors.saveFailed"));
         return;
       }
 
-      await refreshAuth();
+      setSavedActive(isActive);
       setSuccess(true);
+      // شکست تازه‌سازی نشست، ذخیره‌ی موفق را ناموفق نشان نمی‌دهد
+      await runAction(async () => refreshAuth());
     });
   };
 
@@ -117,9 +112,7 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
       className="mx-auto max-w-3xl space-y-6"
     >
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          {t("title")}
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -137,9 +130,7 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
             </div>
           )}
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-bold text-foreground">
-              {displayName}
-            </h2>
+            <h2 className="truncate text-lg font-bold text-foreground">{displayName}</h2>
             {initial.email && (
               <p className="mt-0.5 text-xs text-muted-foreground" dir="ltr">
                 {initial.email}
@@ -155,6 +146,7 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
 
       <form
         onSubmit={handleSubmit}
+        onChange={clearStatus}
         noValidate
         className="space-y-5 rounded-2xl border border-border/70 bg-card p-5 shadow-xs sm:p-6"
       >
@@ -163,43 +155,40 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
             <Settings className="h-4.5 w-4.5" />
           </span>
           <div>
-            <h2 className="text-base font-semibold text-foreground">
-              {t("form.title")}
-            </h2>
+            <h2 className="text-base font-semibold text-foreground">{t("form.title")}</h2>
             <p className="text-xs text-muted-foreground">{t("form.subtitle")}</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <fieldset disabled={isPending} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="consultation_fee">{t("form.fee")}</Label>
             <Input
               id="consultation_fee"
-              type="number"
-              min={0}
-              step="1"
+              type="text"
+              inputMode="decimal"
+              dir="ltr"
               value={consultationFee}
-              onChange={(e) => {
-                setConsultationFee(e.target.value);
-                if (error) setError(null);
-              }}
+              onChange={(e) => setConsultationFee(e.target.value)}
               className="rounded-xl"
               required
             />
-            <p className="text-[11px] text-muted-foreground">
-              {t("form.feeHint")}
-            </p>
+            <p className="text-[11px] text-muted-foreground">{t("form.feeHint")}</p>
           </div>
 
           <div className="space-y-1.5">
-            <Label>{t("form.activeStatus")}</Label>
+            <Label id={`${activeId}-label`} htmlFor={activeId}>
+              {t("form.activeStatus")}
+            </Label>
             <button
+              id={activeId}
               type="button"
               role="switch"
               aria-checked={isActive}
+              aria-labelledby={`${activeId}-label`}
               onClick={() => {
                 setIsActive((v) => !v);
-                if (success) setSuccess(false);
+                clearStatus();
               }}
               className={cn(
                 "group relative flex h-10 w-full cursor-pointer items-center justify-between overflow-hidden rounded-xl border px-3.5 text-sm font-medium transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-teal-500/30",
@@ -216,9 +205,7 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
                   <span
                     className={cn(
                       "relative inline-flex h-2.5 w-2.5 rounded-full transition-colors",
-                      isActive
-                        ? "bg-emerald-500"
-                        : "bg-muted-foreground/45"
+                      isActive ? "bg-emerald-500" : "bg-muted-foreground/45"
                     )}
                   />
                 </span>
@@ -228,6 +215,7 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
               </span>
 
               <span
+                aria-hidden="true"
                 className={cn(
                   "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200",
                   isActive
@@ -238,9 +226,7 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
                 <span
                   className={cn(
                     "pointer-events-none absolute top-0.5 start-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-200 ease-out",
-                    isActive
-                      ? "translate-x-5 rtl:-translate-x-5"
-                      : "translate-x-0"
+                    isActive ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0"
                   )}
                 >
                   {isActive ? (
@@ -258,10 +244,8 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
             <Input
               id="specialty"
               value={specialty}
-              onChange={(e) => {
-                setSpecialty(e.target.value);
-                if (error) setError(null);
-              }}
+              maxLength={LIMITS.specialty}
+              onChange={(e) => setSpecialty(e.target.value)}
               className="rounded-xl"
               required
             />
@@ -272,6 +256,7 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
             <Input
               id="specialty_en"
               value={specialtyEn}
+              maxLength={LIMITS.specialty}
               onChange={(e) => setSpecialtyEn(e.target.value)}
               className="rounded-xl"
               dir="ltr"
@@ -283,10 +268,11 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
             <textarea
               id="bio"
               value={bio}
+              maxLength={LIMITS.bio}
               onChange={(e) => setBio(e.target.value)}
               rows={4}
               placeholder={t("form.bioPlaceholder")}
-              className="w-full rounded-xl border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:bg-input/30"
+              className={textareaClass}
             />
           </div>
 
@@ -295,14 +281,15 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
             <textarea
               id="bio_en"
               value={bioEn}
+              maxLength={LIMITS.bio}
               onChange={(e) => setBioEn(e.target.value)}
               rows={4}
               dir="ltr"
               placeholder={t("form.bioEnPlaceholder")}
-              className="w-full rounded-xl border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:bg-input/30"
+              className={textareaClass}
             />
           </div>
-        </div>
+        </fieldset>
 
         {error && (
           <p
@@ -313,7 +300,10 @@ export function DoctorSettingsClient({ initial }: DoctorSettingsClientProps) {
           </p>
         )}
         {success && (
-          <p className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+          <p
+            role="status"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+          >
             <CheckCircle2 className="h-3.5 w-3.5" />
             {t("form.success")}
           </p>

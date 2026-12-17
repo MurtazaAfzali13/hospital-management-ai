@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { formatClinicDate, formatClinicTime } from "@/lib/doctor/clinic-time";
 import { parseAmountInput } from "@/lib/doctor/amount";
+import { runAction } from "@/lib/doctor/forms/core";
 import {
   APPOINTMENTS_PAGE_SIZE, DATE_RANGES, STATUS_FILTERS, appointmentsSearchParams,
   type AppointmentsQuery, type DateRange, type DoctorAppointmentRow, type StatusFilter,
@@ -40,6 +41,7 @@ export function DoctorAppointmentsClient({ doctorId, items, total, page, pageCou
   const t = useTranslations("DoctorDashboard.appointments");
   const tStatus = useTranslations("DoctorDashboard.overview.status");
   const tLive = useTranslations("DoctorDashboard.realtime");
+  const tRecord = useTranslations("DoctorDashboard.patientRecord");
   const locale = useLocale();
   const isRtl = locale === "fa";
   const router = useRouter();
@@ -89,13 +91,22 @@ export function DoctorAppointmentsClient({ doctorId, items, total, page, pageCou
   const setBusy = (id: string, on: boolean) =>
     setBusyIds((prev) => { const n = new Set(prev); if (on) n.add(id); else n.delete(id); return n; });
 
+  /** the outcome is unknown (the server may have saved), so re-read the truth; never while offline */
+  const resync = () => { if (navigator.onLine) router.refresh(); };
+
   const handleStatusChange = (id: string, nextStatus: DoctorAllowedStatus) => {
     if (busyIds.has(id)) return;                                   // a second click on the same row can never start a second request
     setBusy(id, true);
     setRowErrors((prev) => { const { [id]: _drop, ...rest } = prev; return rest; });
     startAction(async () => {
       try {
-        const res = await updateAppointmentStatus(id, nextStatus);
+        const outcome = await runAction(() => updateAppointmentStatus(id, nextStatus));
+        if (!outcome.ok) {
+          setRowErrors((prev) => ({ ...prev, [id]: t("errors.network") }));
+          resync();
+          return;
+        }
+        const res = outcome.value;
         if (res.success) setOverrides((prev) => ({ ...prev, [id]: { ...prev[id], status: nextStatus } }));
         else setRowErrors((prev) => ({ ...prev, [id]: t(`errors.${res.errorKey}`) }));
       } finally { setBusy(id, false); }
@@ -106,7 +117,7 @@ export function DoctorAppointmentsClient({ doctorId, items, total, page, pageCou
   const closePayment = () => { if (!payBusy) { setPaying(null); setPayError(null); } };
 
   const confirmPayment = (raw: string) => {
-    if (!paying) return;
+    if (!paying || payBusy) return;
     const amount = parseAmountInput(raw);
     if (amount === null) { setPayError(t("errors.invalidAmount")); return; }   // empty / text / negative never reach the server
     const target = paying.id;
@@ -114,7 +125,13 @@ export function DoctorAppointmentsClient({ doctorId, items, total, page, pageCou
     setPayError(null);
     startAction(async () => {
       try {
-        const res = await recordAppointmentPayment(target, amount);
+        const outcome = await runAction(() => recordAppointmentPayment(target, amount));
+        if (!outcome.ok) {
+          setPayError(t("errors.network"));                        // the dialog and the typed amount stay
+          resync();
+          return;
+        }
+        const res = outcome.value;
         if (res.success) {
           setOverrides((prev) => ({ ...prev, [target]: { ...prev[target], payment: { id: res.paymentId, amount: res.amount, status: "paid", paid_at: res.paidAt } } }));
           setPaying(null);
@@ -123,7 +140,19 @@ export function DoctorAppointmentsClient({ doctorId, items, total, page, pageCou
     });
   };
 
+  // fresh data shows the payment was recorded after all: close the dialog so it is not sent twice
+  useEffect(() => {
+    if (!paying || payBusy) return;
+    if (items.find((r) => r.id === paying.id)?.payment?.status === "paid") {
+      setPaying(null);
+      setPayError(null);
+    }
+  }, [items, paying, payBusy]);
+
   const formatCurrency = (amount: number) => `${new Intl.NumberFormat(locale === "fa" ? "fa-AF" : "en-US").format(amount)} ${t("currency")}`;
+
+  const genderLabel = (gender: string) =>
+    tRecord(gender === "male" ? "gender.male" : gender === "female" ? "gender.female" : "gender.other");
 
   const dateLabels: Record<DateRange, string> = { today: t("filters.today"), upcoming: t("filters.upcoming"), past: t("filters.past"), all: t("filters.all") };
   const statusLabels: Record<StatusFilter, string> = {
@@ -276,9 +305,9 @@ export function DoctorAppointmentsClient({ doctorId, items, total, page, pageCou
                       {(appt.patient?.age != null || appt.patient?.gender) && (
                         <span className="inline-flex items-center gap-1">
                           <User className="h-3.5 w-3.5 text-teal-600" />
-                          {appt.patient?.age ? `${appt.patient.age} ${t("years")}` : ""}
-                          {appt.patient?.age && appt.patient?.gender ? " • " : ""}
-                          {appt.patient?.gender ?? ""}
+                          {appt.patient?.age != null ? `${appt.patient.age} ${t("years")}` : ""}
+                          {appt.patient?.age != null && appt.patient?.gender ? " • " : ""}
+                          {appt.patient?.gender ? genderLabel(appt.patient.gender) : ""}
                         </span>
                       )}
                     </div>

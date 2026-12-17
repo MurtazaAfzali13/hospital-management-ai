@@ -11,6 +11,7 @@ import { Wallet, CircleDollarSign, Clock3, Check, Loader2, Phone, Search, AlertC
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { formatClinicDate } from "@/lib/doctor/clinic-time";
+import { runAction } from "@/lib/doctor/forms/core";
 import { EARNING_FILTERS, earningsSearchParams, type DoctorEarningRow, type EarningFilter, type EarningsQuery, type EarningsSummary } from "@/lib/doctor/earnings-list"
 import { useRealtimeRefresh } from "@/components/doctors/common/useRealtimeRefresh";
 import { useDebouncedSearch } from "@/components/doctors/common/useDebouncedSearch";
@@ -74,7 +75,14 @@ export function DoctorEarningsClient({ items, total, page, pageCount, query, sum
     setRowErrors((prev) => { const { [row.appointmentId]: _drop, ...rest } = prev; return rest; });
     startAction(async () => {
       try {
-        const res = await recordAppointmentPayment(row.appointmentId, row.amount || defaultFee);
+        const outcome = await runAction(() => recordAppointmentPayment(row.appointmentId, row.amount || defaultFee));
+        if (!outcome.ok) {
+          // the outcome is unknown (the server may have saved), so re-read the truth; never while offline
+          setRowErrors((prev) => ({ ...prev, [row.appointmentId]: t("errors.network") }));
+          if (navigator.onLine) router.refresh();
+          return;
+        }
+        const res = outcome.value;
         if (res.success) {
           setOverrides((prev) => ({ ...prev, [row.appointmentId]: { status: "paid", amount: res.amount, paidAt: res.paidAt, paymentId: res.paymentId } }));
         } else {
