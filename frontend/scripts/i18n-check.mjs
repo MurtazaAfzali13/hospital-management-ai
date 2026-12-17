@@ -1,13 +1,4 @@
-#!/usr/bin/env node
-/**
- * i18n audit for the DoctorDashboard namespace.   node scripts/i18n-check.mjs [messagesDir=messages] [srcDir=src]
- *  1. en / fa have exactly the same keys                          (missing in either language)
- *  2. the same ICU placeholders ({count}, {page}, ...) in both     (mismatched placeholders)
- *  3. every STATIC t("key") used in the source exists in BOTH      (missing translations -> raw keys on screen)
- *  4. every key the server can RETURN (errorKeys, zod messages) exists where the UI renders it   (dynamic t(`errors.${key}`))
- *  5. keys that nothing uses (informational)
- * Exit code 1 when 1-4 find something.
- */
+
 import fs from "node:fs";
 import path from "node:path";
 
@@ -24,7 +15,7 @@ const report = (title, items) => { if (items.length) { problems.push(title); con
 // 1 + 2
 report("keys missing in fa", [...en.keys()].filter((k) => !fa.has(k)));
 report("keys missing in en", [...fa.keys()].filter((k) => !en.has(k)));
-const ph = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
+const ph = (s) => [...new Set((s.match(/\{(\w+)(?:,[^}]+)?\}/g) ?? []).map((m) => m.match(/\{(\w+)/)[1]))].sort().join(",");
 report("placeholder mismatch between en and fa", [...en].filter(([k, v]) => fa.has(k) && ph(v) !== ph(fa.get(k))).map(([k, v]) => `${k}: en[${ph(v)}] fa[${ph(fa.get(k))}]`));
 
 // 3: static keys per useTranslations namespace
